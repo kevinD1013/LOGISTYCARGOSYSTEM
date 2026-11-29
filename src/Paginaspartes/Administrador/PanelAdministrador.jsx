@@ -19,7 +19,8 @@ const formatearCOP = (valor) => {
 export default function PanelAdministrador({
   usuarioActual,
   setPage,
-  etapaActual = 1,
+  servicioMonitoreado = null,
+  etapaActual = 0,
   serviciosCliente = [],
   novedades = [],
   fallasMecanicas = [],
@@ -28,8 +29,13 @@ export default function PanelAdministrador({
   clientes = []
 }) {
   const totalFacturado = facturas.reduce((acc, f) => acc + f.monto, 0);
+  // Métricas reales: facturas pagadas, servicios pendientes y en marcha
+  const facturasPagadas = facturas.filter((f) => f.estado === 'Pagada').length;
   const pendientesAsignar = serviciosCliente.filter(
-    (s) => s.estado === 'Programado'
+    (s) => s.estado === 'Pendiente'
+  ).length;
+  const ordenesActivas = serviciosCliente.filter(
+    (s) => s.estado === 'Pendiente' || s.estado === 'Asignado'
   ).length;
   const alertasTotales = novedades.length + fallasMecanicas.length;
   const ticketsAbiertos = ticketsSoporte.filter(
@@ -59,14 +65,16 @@ export default function PanelAdministrador({
       <section className="padm-kpis">
         <div className="padm-kpi-card">
           <p className="padm-kpi-etiqueta">Órdenes activas / nuevas</p>
-          <p className="padm-kpi-valor">{1 + serviciosCliente.length}</p>
+          <p className="padm-kpi-valor">{ordenesActivas}</p>
           <p className="padm-kpi-sub">{pendientesAsignar} por asignar flota</p>
         </div>
 
         <div className="padm-kpi-card verde">
           <p className="padm-kpi-etiqueta">Facturación registrada</p>
           <p className="padm-kpi-valor">{formatearCOP(totalFacturado)}</p>
-          <p className="padm-kpi-sub">{facturas.length} facturas en sistema</p>
+          <p className="padm-kpi-sub">
+            {facturas.length} facturas · {facturasPagadas} pagada(s)
+          </p>
         </div>
 
         <div className="padm-kpi-card rojo">
@@ -80,7 +88,7 @@ export default function PanelAdministrador({
         <div className="padm-kpi-card ocre">
           <p className="padm-kpi-etiqueta">Tickets PQRS abiertos</p>
           <p className="padm-kpi-valor">{ticketsAbiertos}</p>
-          <p className="padm-kpi-sub">{clientes.length + 1} clientes activos</p>
+          <p className="padm-kpi-sub">{clientes.length} clientes activos</p>
         </div>
       </section>
 
@@ -89,26 +97,32 @@ export default function PanelAdministrador({
           <section className="card padm-tarjeta-operacion">
             <div className="padm-op-header">
               <div>
-                <p className="adm-codigo-vista">Monitoreo en vivo · SRV-2026-00852</p>
-                <h2 className="padm-op-titulo">Mudanza Residencial (Chapinero → Suba)</h2>
+                <p className="adm-codigo-vista">
+                  {servicioMonitoreado ? `Monitoreo en vivo · ${servicioMonitoreado.codigo}` : 'Monitoreo en vivo'}
+                </p>
+                <h2 className="padm-op-titulo">
+                  {servicioMonitoreado ? servicioMonitoreado.titulo : 'Sin servicios en ruta por ahora'}
+                </h2>
               </div>
               <span className={`badge ${etapaActual === 3 ? 'badge-verde' : 'badge-terra'}`}>
-                {ETAPAS_OPERACION[etapaActual]}
+                {servicioMonitoreado ? ETAPAS_OPERACION[etapaActual] : 'En espera'}
               </span>
             </div>
 
             <div className="padm-op-detalle">
               <div>
                 <p className="padm-op-label">Conductor asignado</p>
-                <p className="padm-op-dato">Javier Morales</p>
+                <p className="padm-op-dato">{servicioMonitoreado ? servicioMonitoreado.conductorNombre : '—'}</p>
               </div>
               <div>
                 <p className="padm-op-label">Vehículo en ruta</p>
-                <p className="padm-op-dato">Chevrolet NPR · XYZ-789</p>
+                <p className="padm-op-dato">
+                  {servicioMonitoreado ? `${servicioMonitoreado.vehiculo} · ${servicioMonitoreado.vehiculoPlaca}` : '—'}
+                </p>
               </div>
               <div>
                 <p className="padm-op-label">Cliente titular</p>
-                <p className="padm-op-dato">Ana García</p>
+                <p className="padm-op-dato">{servicioMonitoreado ? servicioMonitoreado.clienteNombre : '—'}</p>
               </div>
             </div>
 
@@ -149,7 +163,7 @@ export default function PanelAdministrador({
                     </span>
                     <div>
                       <p className="padm-alerta-titulo">
-                        Falla Mecánica ({falla.placa || 'XYZ-789'}) · Severidad: {falla.severidad}
+                        Falla Mecánica ({falla.placa}) · Severidad: {falla.severidadTexto}
                       </p>
                       <p className="padm-alerta-texto">
                         {falla.sistema}: {falla.descripcion} ({falla.hora})

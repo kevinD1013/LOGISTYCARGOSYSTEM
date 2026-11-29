@@ -2,97 +2,100 @@ import { useState } from 'react';
 import './admin_comun.css';
 import './vehiculos.css';
 
-const FLOTA_INICIAL = [
-  {
-    placa: 'XYZ-789',
-    modelo: 'Chevrolet NPR (3.5 Ton)',
-    anio: '2023',
-    capacidad: '3.5 Ton · 22 m³',
-    soat: 'Vigente · Ago 2027',
-    tecno: 'Vigente · Sep 2027',
-    conductorFijo: 'Javier Morales',
-    kilometraje: '48.320 km',
-    estado: 'En ruta'
-  },
-  {
-    placa: 'KLM-456',
-    modelo: 'Furgón NHR (2.5 Ton)',
-    anio: '2022',
-    capacidad: '2.5 Ton · 16 m³',
-    soat: 'Vigente · May 2027',
-    tecno: 'Vigente · Jun 2027',
-    conductorFijo: 'Carlos Méndez',
-    kilometraje: '61.910 km',
-    estado: 'Disponible'
-  },
-  {
-    placa: 'JTR-912',
-    modelo: 'Camión FVR (6.0 Ton)',
-    anio: '2024',
-    capacidad: '6.0 Ton · 36 m³',
-    soat: 'Vigente · Nov 2027',
-    tecno: 'Vigente · Dic 2027',
-    conductorFijo: 'Andrés Villalobos',
-    kilometraje: '29.450 km',
-    estado: 'Disponible'
-  },
-  {
-    placa: 'WQP-304',
-    modelo: 'Chevrolet NKR (3.0 Ton)',
-    anio: '2021',
-    capacidad: '3.0 Ton · 19 m³',
-    soat: 'Vigente · Mar 2027',
-    tecno: 'Vigente · Abr 2027',
-    conductorFijo: 'Sin asignar',
-    kilometraje: '84.105 km',
-    estado: 'En taller'
-  }
-];
-
 export default function Vehiculos({
   setPage,
-  vehiculosFlota,
+  vehiculosFlota = [],
   setVehiculosFlota,
+  conductoresLista = [],
   fallasMecanicas = [],
   mostrarToast
 }) {
-  const [flotaLocal, setFlotaLocal] = useState(FLOTA_INICIAL);
   const [filtroEstado, setFiltroEstado] = useState('Todos');
 
+  // Si placaEditando tiene valor, el formulario está editando ese vehículo
+  const [placaEditando, setPlacaEditando] = useState('');
   const [placa, setPlaca] = useState('');
   const [modelo, setModelo] = useState('Chevrolet NPR (3.5 Ton)');
   const [anio, setAnio] = useState('2025');
   const [capacidad, setCapacidad] = useState('3.5 Ton · 22 m³');
-  const [conductorFijo, setConductorFijo] = useState('Carlos Méndez');
+  const [conductorFijo, setConductorFijo] = useState('Sin asignar');
 
-  const flotaActiva =
-    vehiculosFlota && vehiculosFlota.length > 0 ? vehiculosFlota : flotaLocal;
+  // La flota real vive en App.jsx y se guarda sola en localStorage (lc_vehiculos)
+  const flotaActiva = vehiculosFlota;
 
   const guardarCambiosFlota = (nuevaFlota) => {
-    setFlotaLocal(nuevaFlota);
     if (setVehiculosFlota) {
       setVehiculosFlota(nuevaFlota);
     }
   };
 
+  // Disponible <-> Mantenimiento. El estado "En ruta" lo maneja el despacho
   const cambiarEstadoVehiculo = (placaObjetivo) => {
-    const estados = ['Disponible', 'En ruta', 'En taller'];
-    const actualizada = flotaActiva.map((veh) => {
-      if (veh.placa !== placaObjetivo) return veh;
-      const idxActual = estados.indexOf(veh.estado);
-      const siguiente = estados[(idxActual + 1) % estados.length];
-      mostrarToast(`Unidad ${veh.placa} cambiada a estado: ${siguiente}`);
-      return { ...veh, estado: siguiente };
-    });
+    const vehiculo = flotaActiva.find((veh) => veh.placa === placaObjetivo);
+    if (!vehiculo) return;
 
-    guardarCambiosFlota(actualizada);
+    if (vehiculo.estado === 'En ruta') {
+      mostrarToast(`La unidad ${vehiculo.placa} está en ruta con un servicio asignado`);
+      return;
+    }
+
+    const siguiente = vehiculo.estado === 'Disponible' ? 'Mantenimiento' : 'Disponible';
+    guardarCambiosFlota(
+      flotaActiva.map((veh) => (veh.placa === placaObjetivo ? { ...veh, estado: siguiente } : veh))
+    );
+    mostrarToast(`Unidad ${vehiculo.placa} cambiada a estado: ${siguiente}`);
   };
 
+  // Limpia el formulario y sale del modo edición
+  const reiniciarFormulario = () => {
+    setPlacaEditando('');
+    setPlaca('');
+    setModelo('Chevrolet NPR (3.5 Ton)');
+    setAnio('2025');
+    setCapacidad('3.5 Ton · 22 m³');
+    setConductorFijo('Sin asignar');
+  };
+
+  // Carga los datos del vehículo en el formulario para editarlo
+  const editarVehiculo = (veh) => {
+    setPlacaEditando(veh.placa);
+    setPlaca(veh.placa);
+    setModelo(veh.modelo);
+    setAnio(veh.anio);
+    setCapacidad(veh.capacidad);
+    setConductorFijo(veh.conductorFijo);
+  };
+
+  const eliminarVehiculo = (veh) => {
+    if (veh.estado === 'En ruta') {
+      mostrarToast(`No se puede eliminar ${veh.placa}: tiene un servicio en curso`);
+      return;
+    }
+    guardarCambiosFlota(flotaActiva.filter((item) => item.placa !== veh.placa));
+    if (placaEditando === veh.placa) reiniciarFormulario();
+    mostrarToast(`Vehículo ${veh.placa} eliminado de la flota`);
+  };
+
+  // Crea un vehículo nuevo o guarda la edición del que se está modificando
   const registrarVehiculo = (e) => {
     e.preventDefault();
     const placaLimpia = placa.trim().toUpperCase();
     if (!placaLimpia) return;
 
+    if (placaEditando) {
+      guardarCambiosFlota(
+        flotaActiva.map((veh) =>
+          veh.placa === placaEditando
+            ? { ...veh, modelo, anio: anio.trim() || veh.anio, capacidad, conductorFijo }
+            : veh
+        )
+      );
+      mostrarToast(`Vehículo ${placaEditando} actualizado`);
+      reiniciarFormulario();
+      return;
+    }
+
+    // No se repite la placa
     const existe = flotaActiva.some((v) => v.placa === placaLimpia);
     if (existe) {
       mostrarToast(`La placa ${placaLimpia} ya se encuentra registrada`);
@@ -124,7 +127,7 @@ export default function Vehiculos({
 
   const obtenerClaseBorde = (estado) => {
     if (estado === 'En ruta') return 'en-ruta';
-    if (estado === 'En taller') return 'en-taller';
+    if (estado === 'Mantenimiento') return 'en-taller';
     return '';
   };
 
@@ -161,7 +164,7 @@ export default function Vehiculos({
       <div className="aveh-grid">
         <section>
           <div className="aveh-filtros">
-            {['Todos', 'Disponible', 'En ruta', 'En taller'].map((estado) => (
+            {['Todos', 'Disponible', 'En ruta', 'Mantenimiento'].map((estado) => (
               <button
                 key={estado}
                 type="button"
@@ -175,9 +178,7 @@ export default function Vehiculos({
 
           <div className="aveh-lista">
             {flotaFiltrada.map((veh) => {
-              const fallaReportada = fallasMecanicas.find(
-                (f) => (f.placa || 'XYZ-789') === veh.placa
-              );
+              const fallaReportada = fallasMecanicas.find((f) => f.placa === veh.placa);
 
               return (
                 <article
@@ -205,7 +206,7 @@ export default function Vehiculos({
                       <span className="material-symbols-outlined">build_circle</span>
                       <div>
                         <strong>
-                          Reporte mecánico activo ({fallaReportada.severidad}):{' '}
+                          Reporte mecánico activo ({fallaReportada.severidadTexto}):{' '}
                         </strong>
                         <span>
                           {fallaReportada.sistema} — {fallaReportada.descripcion}
@@ -238,14 +239,34 @@ export default function Vehiculos({
                       Odómetro: {veh.kilometraje}
                     </span>
 
-                    <button
-                      type="button"
-                      onClick={() => cambiarEstadoVehiculo(veh.placa)}
-                      className="btn btn-secundario"
-                    >
-                      <span className="material-symbols-outlined">build</span>
-                      Cambiar estado operativo
-                    </button>
+                    <div className="aveh-acciones-footer">
+                      <button
+                        type="button"
+                        onClick={() => cambiarEstadoVehiculo(veh.placa)}
+                        className="btn btn-secundario"
+                      >
+                        <span className="material-symbols-outlined">build</span>
+                        Cambiar estado operativo
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => editarVehiculo(veh)}
+                        className="btn btn-secundario"
+                      >
+                        <span className="material-symbols-outlined">edit</span>
+                        Editar
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => eliminarVehiculo(veh)}
+                        className="aveh-btn-eliminar"
+                      >
+                        <span className="material-symbols-outlined">delete</span>
+                        Eliminar
+                      </button>
+                    </div>
                   </div>
                 </article>
               );
@@ -254,7 +275,9 @@ export default function Vehiculos({
         </section>
 
         <aside className="card aveh-tarjeta-form">
-          <h2 className="adm-subtitulo-card">Incorporar nuevo vehículo</h2>
+          <h2 className="adm-subtitulo-card">
+            {placaEditando ? `Editar vehículo ${placaEditando}` : 'Incorporar nuevo vehículo'}
+          </h2>
 
           <form onSubmit={registrarVehiculo}>
             <div className="aveh-fila-doble adm-campo">
@@ -266,6 +289,7 @@ export default function Vehiculos({
                   onChange={(e) => setPlaca(e.target.value)}
                   placeholder="Ej. LMN-842"
                   maxLength={7}
+                  disabled={Boolean(placaEditando)}
                   required
                 />
               </div>
@@ -318,18 +342,28 @@ export default function Vehiculos({
                   value={conductorFijo}
                   onChange={(e) => setConductorFijo(e.target.value)}
                 >
-                  <option>Carlos Méndez</option>
-                  <option>Javier Morales</option>
-                  <option>Andrés Villalobos</option>
                   <option>Sin asignar</option>
+                  {conductoresLista.map((cond) => (
+                    <option key={cond.id}>{cond.nombre}</option>
+                  ))}
                 </select>
               </div>
             </div>
 
             <button type="submit" className="btn btn-primario adm-btn-full">
               <span className="material-symbols-outlined">add_road</span>
-              Registrar unidad en flota
+              {placaEditando ? 'Guardar cambios' : 'Registrar unidad en flota'}
             </button>
+
+            {placaEditando && (
+              <button
+                type="button"
+                onClick={reiniciarFormulario}
+                className="btn btn-secundario adm-btn-full"
+              >
+                Cancelar edición
+              </button>
+            )}
           </form>
         </aside>
       </div>

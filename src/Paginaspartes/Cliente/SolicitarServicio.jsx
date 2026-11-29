@@ -66,19 +66,27 @@ export default function SolicitarServicio({
     const numeroOrden = 853 + serviciosCliente.length;
     const codigoGenerado = `SRV-2026-00${numeroOrden}`;
 
+    // Servicio nuevo: queda Pendiente con los datos del cliente para que el Administrador lo asigne
     const nuevaOrden = {
       codigo: codigoGenerado,
+      tipo: tipoServicio,
       titulo: `${tipoServicio} — ${ciudadDestino}`,
       fecha: fechaServicio,
       franja: franjaHoraria,
       origen: `${direccionOrigen.trim()} (${ciudadOrigen})`,
       destino: `${direccionDestino.trim()} (${ciudadDestino})`,
       vehiculo,
+      articulos,
       articulosCount: articulos.length,
       valor: valorTotal,
-      estado: 'Programado',
-      conductor: 'Por asignar en despacho',
-      placa: 'Pendiente'
+      estado: 'Pendiente',
+      notas: notas.trim(),
+      clienteNombre: usuarioActual?.nombre || 'Cliente',
+      clienteCorreo: usuarioActual?.correo || '',
+      clienteTelefono: usuarioActual?.telefono || '',
+      conductorId: null,
+      conductorNombre: 'Por asignar',
+      vehiculoPlaca: ''
     };
 
     if (setServiciosCliente) {
@@ -92,7 +100,8 @@ export default function SolicitarServicio({
         concepto: `${tipoServicio} (${ciudadOrigen} → ${ciudadDestino})`,
         fecha: fechaServicio,
         monto: valorTotal,
-        estado: 'Pendiente'
+        estado: 'Pendiente',
+        clienteCorreo: usuarioActual?.correo || ''
       };
       setFacturas([nuevaFactura, ...facturas]);
     }

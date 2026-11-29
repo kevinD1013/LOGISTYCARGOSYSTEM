@@ -50,6 +50,20 @@ export default function Configuracion({
     mostrarToast('Valores originales restaurados');
   };
 
+  // Borra todas las claves lc_* del navegador y recarga: la app vuelve a cargar los datos iniciales
+  const restablecerDatosPrueba = () => {
+    const confirmado = window.confirm(
+      'Se borrarán todos los datos guardados (servicios, conductores, vehículos, clientes, facturas y tickets) y volverán los datos de prueba. ¿Continuar?'
+    );
+    if (!confirmado) return;
+
+    Object.keys(localStorage)
+      .filter((clave) => clave.startsWith('lc_'))
+      .forEach((clave) => localStorage.removeItem(clave));
+
+    window.location.reload();
+  };
+
   return (
     <main className="adm-contenedor">
       <div className="adm-subvista-header">
@@ -298,6 +312,15 @@ export default function Configuracion({
               >
                 <span className="material-symbols-outlined">restart_alt</span>
                 Restaurar valores por defecto
+              </button>
+
+              <button
+                type="button"
+                onClick={restablecerDatosPrueba}
+                className="btn btn-peligro"
+              >
+                <span className="material-symbols-outlined">delete_sweep</span>
+                Restablecer datos de prueba
               </button>
             </div>
           </section>

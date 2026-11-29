@@ -2,64 +2,24 @@ import { useState } from 'react';
 import './conductor_comun.css';
 import './HistorialConductor.css';
 
-const HISTORIAL_BASE = [
-  {
-    codigo: 'SRV-2026-00841',
-    fecha: '18/11/2026',
-    ruta: 'Usaquén → Cedritos (Bogotá)',
-    tipo: 'Urbana',
-    cliente: 'Laura Gómez',
-    calificacion: '5.0 ★'
-  },
-  {
-    codigo: 'SRV-2026-00829',
-    fecha: '15/11/2026',
-    ruta: 'Teusaquillo → Salitre (Bogotá)',
-    tipo: 'Urbana',
-    cliente: 'Andrés Pardo',
-    calificacion: '4.9 ★'
-  },
-  {
-    codigo: 'SRV-2026-00810',
-    fecha: '11/11/2026',
-    ruta: 'Bogotá → Chía (Cundinamarca)',
-    tipo: 'Intermunicipal',
-    cliente: 'Camila Ruiz',
-    calificacion: '5.0 ★'
-  },
-  {
-    codigo: 'SRV-2026-00794',
-    fecha: '06/11/2026',
-    ruta: 'Kennedy → Modelia (Bogotá)',
-    tipo: 'Urbana',
-    cliente: 'Diego Navarro',
-    calificacion: '4.8 ★'
-  }
-];
-
 export default function HistorialConductor({
   setPage,
   usuarioActual,
-  etapaActual = 2
+  serviciosCliente = []
 }) {
   const [filtroTipo, setFiltroTipo] = useState('Todas');
 
-  // Si el conductor completó la mudanza activa (etapa 3), se suma al historial
-  const servicioRecienCompletado =
-    etapaActual === 3
-      ? [
-          {
-            codigo: 'SRV-2026-00852',
-            fecha: '20/11/2026',
-            ruta: 'Chapinero → Suba (Bogotá)',
-            tipo: 'Urbana',
-            cliente: 'Ana García',
-            calificacion: '5.0 ★'
-          }
-        ]
-      : [];
-
-  const listaCompleta = [...servicioRecienCompletado, ...HISTORIAL_BASE];
+  // Historial real: servicios completados por este conductor (guardados en lc_servicios)
+  const listaCompleta = serviciosCliente
+    .filter((s) => s.conductorId === usuarioActual?.id && s.estado === 'Completado')
+    .map((s) => ({
+      codigo: s.codigo,
+      fecha: s.fecha,
+      ruta: `${s.origen} → ${s.destino}`,
+      tipo: s.destino.includes('Chía') || s.origen.includes('Chía') ? 'Intermunicipal' : 'Urbana',
+      cliente: s.clienteNombre,
+      calificacion: `${Number(usuarioActual?.calificacion || 5).toFixed(1)} ★`
+    }));
 
   const serviciosFiltrados =
     filtroTipo === 'Todas'
@@ -99,7 +59,7 @@ export default function HistorialConductor({
 
         <div className="hc-kpi-card">
           <p className="hc-kpi-etiqueta">Calificación promedio</p>
-          <p className="hc-kpi-valor ocre">4.95 ★</p>
+          <p className="hc-kpi-valor ocre">{Number(usuarioActual?.calificacion || 5).toFixed(1)} ★</p>
         </div>
 
         <div className="hc-kpi-card">

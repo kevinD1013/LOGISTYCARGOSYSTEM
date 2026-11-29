@@ -12,25 +12,14 @@ export default function Clientes({
 }) {
   const [busqueda, setBusqueda] = useState('');
 
-  const clientePrincipal = {
-    nombre: 'Ana García',
-    correo: 'ana.garcia@logisty.com',
-    telefono: '315 742 8910',
-    ciudad: 'Bogotá D.C.',
-    serviciosTotales: 3 + serviciosCliente.length
-  };
-
-  const clientesRegistrados = clientes
-    .filter((c) => c.correo.toLowerCase() !== clientePrincipal.correo)
-    .map((c) => ({
-      nombre: c.nombre,
-      correo: c.correo,
-      telefono: c.telefono || '310 000 0000',
-      ciudad: c.ciudad || 'Bogotá D.C.',
-      serviciosTotales: 0
-    }));
-
-  const directorioCompleto = [clientePrincipal, ...clientesRegistrados];
+  // Directorio real: clientes base + los registrados desde el formulario público (lc_clientes)
+  const directorioCompleto = clientes.map((c) => ({
+    nombre: c.nombre,
+    correo: c.correo,
+    telefono: c.telefono || '310 000 0000',
+    ciudad: c.ciudad || 'Bogotá D.C.',
+    serviciosTotales: serviciosCliente.filter((s) => s.clienteCorreo === c.correo).length
+  }));
 
   const directorioFiltrado = directorioCompleto.filter((cli) => {
     const texto = busqueda.trim().toLowerCase();
@@ -129,7 +118,7 @@ export default function Clientes({
                   </div>
 
                   <div className="acli-meta">
-                    <span>Tel: +57 {cli.telefono}</span>
+                    <span>Tel: {cli.telefono.startsWith('+') ? cli.telefono : `+57 ${cli.telefono}`}</span>
                     <span>{cli.ciudad}</span>
                     <strong>{cli.serviciosTotales} servicio(s)</strong>
                   </div>

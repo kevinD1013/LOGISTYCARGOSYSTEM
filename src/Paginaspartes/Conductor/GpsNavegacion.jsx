@@ -70,7 +70,7 @@ const iconoCamion = L.divIcon({
   iconAnchor: [17, 17]
 });
 
-export default function GpsNavegacion({ setPage, usuarioActual, mostrarToast }) {
+export default function GpsNavegacion({ setPage, servicioActivo = null, usuarioActual, mostrarToast }) {
   const [rutaActiva, setRutaActiva] = useState('optima');
   const [indiceCamion, setIndiceCamion] = useState(2);
   const [pasoSeleccionado, setPasoSeleccionado] = useState(1);
@@ -105,7 +105,7 @@ export default function GpsNavegacion({ setPage, usuarioActual, mostrarToast }) 
           </button>
           <div>
             <p className="cond-codigo-servicio">
-              Vehículo {usuarioActual?.placa || 'ABC-123'} · SRV-2026-00852
+              Vehículo {usuarioActual?.placa || 'ABC-123'} · {servicioActivo ? servicioActivo.codigo : 'Sin servicio asignado'}
             </p>
             <h1 className="cond-titulo-vista">Navegación satelital en tiempo real</h1>
           </div>

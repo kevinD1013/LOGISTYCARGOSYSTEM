@@ -12,6 +12,7 @@ const TIPOS_NOVEDAD = [
 
 export default function ReportarNovedad({
   setPage,
+  servicioActivo = null,
   usuarioActual,
   novedades = [],
   setNovedades,
@@ -26,6 +27,11 @@ export default function ReportarNovedad({
     e.preventDefault();
     if (!detalle.trim()) return;
 
+    // La novedad se asocia al servicio que el Administrador le asignó
+    if (!servicioActivo) {
+      mostrarToast('No tienes un servicio asignado para reportar novedades');
+      return;
+    }
     const horaActual = new Date().toLocaleTimeString([], {
       hour: '2-digit',
       minute: '2-digit'
@@ -35,6 +41,7 @@ export default function ReportarNovedad({
       id: Date.now(),
       tipo,
       impacto,
+      servicio: servicioActivo.codigo,
       tramo: tramo.trim() || 'En ruta asignada',
       detalle: detalle.trim(),
       hora: horaActual,
@@ -63,7 +70,9 @@ export default function ReportarNovedad({
             Volver a Mi ruta
           </button>
           <div>
-            <p className="cond-codigo-servicio">Servicio SRV-2026-00852 · Bogotá</p>
+            <p className="cond-codigo-servicio">
+              {servicioActivo ? `Servicio ${servicioActivo.codigo}` : 'Sin servicio asignado'}
+            </p>
             <h1 className="cond-titulo-vista">Reportar novedad operativa</h1>
           </div>
         </div>

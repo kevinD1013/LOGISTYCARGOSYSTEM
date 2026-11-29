@@ -1,47 +1,9 @@
 import { useState } from 'react';
-import { CONDUCTORES } from '../../datos/conductores';
+import { ADMINISTRADORES } from '../../datos/administradores';
 import './admin_comun.css';
 import './conductores.css';
 
-const CONDUCTORES_BASE = [
-  {
-    id: 'COND-01',
-    nombre: 'Javier Morales',
-    correo: 'javier.morales@logisty.com',
-    documento: 'CC 1.022.418.903',
-    telefono: '310 489 2210',
-    licencia: 'C2 · Vigente 2028',
-    vehiculoAsignado: 'XYZ-789 (NPR)',
-    serviciosMes: 28,
-    calificacion: '4.9 ★',
-    estado: 'En ruta'
-  },
-  {
-    id: 'COND-02',
-    nombre: 'Carlos Méndez',
-    correo: 'carlos.mendez@logisty.com',
-    documento: 'CC 80.745.112',
-    telefono: '314 620 8841',
-    licencia: 'C2 · Vigente 2027',
-    vehiculoAsignado: 'KLM-456 (NHR)',
-    serviciosMes: 24,
-    calificacion: '4.8 ★',
-    estado: 'Disponible'
-  },
-  {
-    id: 'COND-03',
-    nombre: 'Andrés Villalobos',
-    correo: 'andres.villalobos@logisty.com',
-    documento: 'CC 1.018.490.335',
-    telefono: '320 915 4402',
-    licencia: 'C3 · Vigente 2029',
-    vehiculoAsignado: 'JTR-912 (FVR)',
-    serviciosMes: 31,
-    calificacion: '5.0 ★',
-    estado: 'Disponible'
-  }
-];
-
+// Normaliza texto (sin tildes, espacios ni puntos) para comparar documentos y correos
 const normalizarTexto = (texto = '') =>
   texto
     .normalize('NFD')
@@ -49,36 +11,17 @@ const normalizarTexto = (texto = '') =>
     .trim()
     .toLowerCase();
 
+const limpiarDocumento = (documento = '') =>
+  normalizarTexto(documento).replace(/[^a-z0-9]/g, '');
+
 export default function Conductores({
   setPage,
-  conductoresLista,
+  conductoresLista = [],
   setConductoresLista,
+  vehiculosFlota = [],
+  clientes = [],
   mostrarToast
 }) {
-  const extrasDeArchivo = CONDUCTORES.filter(
-    (c) =>
-      !CONDUCTORES_BASE.some(
-        (base) => normalizarTexto(base.nombre) === normalizarTexto(c.nombre)
-      )
-  ).map((c, idx) => ({
-    id: `COND-0${4 + idx}`,
-    nombre: c.nombre,
-    correo: c.correo,
-    documento: c.documento || 'CC 1.030.552.190',
-    telefono: c.telefono || '311 502 7734',
-    licencia: 'C2 · Vigente 2028',
-    vehiculoAsignado: 'WQP-304 (NKR)',
-    serviciosMes: 19,
-    calificacion: '4.9 ★',
-    estado: 'Disponible'
-  }));
-
-  const listaInicial =
-    conductoresLista && conductoresLista.length > 0
-      ? conductoresLista
-      : [...CONDUCTORES_BASE, ...extrasDeArchivo];
-
-  const [equipoLocal, setEquipoLocal] = useState(listaInicial);
   const [filtroEstado, setFiltroEstado] = useState('Todos');
 
   const [nombre, setNombre] = useState('');
@@ -87,37 +30,42 @@ export default function Conductores({
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
   const [licencia, setLicencia] = useState('C2 · Vigente 2028');
-  const [vehiculoAsignado, setVehiculoAsignado] = useState('WQP-304 (NKR)');
+  const [vehiculoAsignado, setVehiculoAsignado] = useState('');
 
-  const equipoActivo =
-    conductoresLista && conductoresLista.length > 0
-      ? conductoresLista
-      : equipoLocal;
+  // La lista real vive en App.jsx y se guarda sola en localStorage (lc_conductores)
+  const equipoActivo = conductoresLista;
 
   const guardarCambiosEquipo = (nuevaLista) => {
-    setEquipoLocal(nuevaLista);
     if (setConductoresLista) {
       setConductoresLista(nuevaLista);
     }
   };
 
+  // Disponible <-> Descanso. El estado "En ruta" lo maneja el despacho, no se cambia a mano
   const alternarEstadoConductor = (id) => {
-    const ordenEstados = ['Disponible', 'En ruta', 'Descanso'];
-    const actualizada = equipoActivo.map((cond) => {
-      if (cond.id !== id) return cond;
-      const indiceActual = ordenEstados.indexOf(cond.estado);
-      const siguienteEstado =
-        ordenEstados[(indiceActual + 1) % ordenEstados.length];
-      mostrarToast(`Estado de ${cond.nombre} actualizado a ${siguienteEstado}`);
-      return { ...cond, estado: siguienteEstado };
-    });
+    const conductor = equipoActivo.find((cond) => cond.id === id);
+    if (!conductor) return;
 
-    guardarCambiosEquipo(actualizada);
+    if (conductor.estado === 'En ruta') {
+      mostrarToast(`${conductor.nombre} está en ruta con un servicio asignado`);
+      return;
+    }
+
+    const siguienteEstado = conductor.estado === 'Disponible' ? 'Descanso' : 'Disponible';
+    guardarCambiosEquipo(
+      equipoActivo.map((cond) => (cond.id === id ? { ...cond, estado: siguienteEstado } : cond))
+    );
+    mostrarToast(`Estado de ${conductor.nombre} actualizado a ${siguienteEstado}`);
   };
 
+  // Elimina al conductor de la lista (y por tanto de lc_conductores)
   const eliminarConductor = (id, nombreCond) => {
-    const actualizada = equipoActivo.filter((cond) => cond.id !== id);
-    guardarCambiosEquipo(actualizada);
+    const conductor = equipoActivo.find((cond) => cond.id === id);
+    if (conductor && conductor.estado === 'En ruta') {
+      mostrarToast(`No se puede eliminar a ${nombreCond}: tiene un servicio en curso`);
+      return;
+    }
+    guardarCambiosEquipo(equipoActivo.filter((cond) => cond.id !== id));
     mostrarToast(`Conductor ${nombreCond} eliminado de la flota`);
   };
 
@@ -126,17 +74,27 @@ export default function Conductores({
     const correoLimpio = correo.trim().toLowerCase();
     if (!nombre.trim() || !documento.trim() || !correoLimpio || !password) return;
 
-    const yaExiste = [...CONDUCTORES, ...equipoActivo].some(
-      (c) => c.correo && c.correo.toLowerCase() === correoLimpio
+    // No se repite el documento
+    const documentoRepetido = equipoActivo.some(
+      (c) => limpiarDocumento(c.documento) === limpiarDocumento(documento)
     );
-
-    if (yaExiste) {
-      mostrarToast('Ese correo ya pertenece a otro conductor registrado');
+    if (documentoRepetido) {
+      mostrarToast('Ya existe un conductor con ese documento');
       return;
     }
 
+    // No se repite el correo (conductores, clientes ni administradores)
+    const correoRepetido = [...equipoActivo, ...clientes, ...ADMINISTRADORES].some(
+      (u) => u.correo && u.correo.toLowerCase() === correoLimpio
+    );
+    if (correoRepetido) {
+      mostrarToast('Ese correo ya está registrado en el sistema');
+      return;
+    }
+
+    // Conductor nuevo: sin viajes, calificación 5.0 y Disponible; puede iniciar sesión ya
     const nuevoConductor = {
-      id: `COND-${Date.now().toString().slice(-4)}`,
+      id: `COND-${Date.now()}`,
       nombre: nombre.trim(),
       documento: documento.trim(),
       telefono: telefono.trim() || '315 000 0000',
@@ -144,10 +102,9 @@ export default function Conductores({
       password,
       rol: 'conductor',
       licencia,
-      vehiculo: vehiculoAsignado,
       vehiculoAsignado,
-      serviciosMes: 0,
-      calificacion: 'Nuevo',
+      viajes: 0,
+      calificacion: 5.0,
       estado: 'Disponible'
     };
 
@@ -257,15 +214,15 @@ export default function Conductores({
                   </div>
                   <div>
                     <p className="acond-meta-label">Unidad asignada</p>
-                    <p className="acond-meta-valor">{cond.vehiculoAsignado}</p>
+                    <p className="acond-meta-valor">{cond.vehiculoAsignado || 'Sin asignar'}</p>
                   </div>
                   <div>
-                    <p className="acond-meta-label">Viajes mes</p>
-                    <p className="acond-meta-valor">{cond.serviciosMes} servicios</p>
+                    <p className="acond-meta-label">Viajes realizados</p>
+                    <p className="acond-meta-valor">{cond.viajes || 0} servicios</p>
                   </div>
                   <div>
                     <p className="acond-meta-label">Calificación</p>
-                    <p className="acond-meta-valor">{cond.calificacion}</p>
+                    <p className="acond-meta-valor">{Number(cond.calificacion || 5).toFixed(1)} ★</p>
                   </div>
                 </div>
 
@@ -387,10 +344,12 @@ export default function Conductores({
                   value={vehiculoAsignado}
                   onChange={(e) => setVehiculoAsignado(e.target.value)}
                 >
-                  <option>WQP-304 (NKR)</option>
-                  <option>KLM-456 (NHR)</option>
-                  <option>XYZ-789 (NPR)</option>
-                  <option>JTR-912 (FVR)</option>
+                  <option value="">Sin asignar</option>
+                  {vehiculosFlota.map((veh) => (
+                    <option key={veh.placa} value={`${veh.placa} (${veh.modelo})`}>
+                      {veh.placa} · {veh.modelo}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

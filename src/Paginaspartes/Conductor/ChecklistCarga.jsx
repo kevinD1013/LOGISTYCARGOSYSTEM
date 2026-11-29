@@ -4,6 +4,7 @@ import './checklist_carga.css';
 
 export default function ChecklistCarga({
   setPage,
+  servicioActivo = null,
   inventario = [],
   setInventario,
   mostrarToast
@@ -62,7 +63,9 @@ export default function ChecklistCarga({
             Volver a Mi ruta
           </button>
           <div>
-            <p className="cond-codigo-servicio">Servicio SRV-2026-00852</p>
+            <p className="cond-codigo-servicio">
+              {servicioActivo ? `Servicio ${servicioActivo.codigo}` : 'Sin servicio asignado'}
+            </p>
             <h1 className="cond-titulo-vista">Checklist de carga e inventario</h1>
           </div>
         </div>

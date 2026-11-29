@@ -22,6 +22,8 @@ export default function ReportarProblemaMecanico({
   usuarioActual,
   fallasMecanicas = [],
   setFallasMecanicas,
+  vehiculosFlota = [],
+  setVehiculosFlota,
   mostrarToast
 }) {
   const [sistema, setSistema] = useState(SISTEMAS_VEHICULO[0]);
@@ -55,6 +57,15 @@ export default function ReportarProblemaMecanico({
 
     if (setFallasMecanicas) {
       setFallasMecanicas([nuevaFalla, ...fallasMecanicas]);
+    }
+
+    // Toda falla reportada deja el vehículo en Mantenimiento en la flota
+    if (setVehiculosFlota) {
+      setVehiculosFlota(
+        vehiculosFlota.map((veh) =>
+          veh.placa === nuevaFalla.placa ? { ...veh, estado: 'Mantenimiento' } : veh
+        )
+      );
     }
 
     setDescripcion('');
