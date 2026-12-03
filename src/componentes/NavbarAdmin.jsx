@@ -23,7 +23,7 @@ export default function NavbarAdmin({ page, setPage, usuarioActual, cerrarSesion
   return (
     <header className="nav-admin">
       <div className="nav-admin-marca">
-        <img src="/imagenes/LOGO.jpg" alt="Logo" />
+        <img src="/imagenes/LOGO.png" alt="Logo" />
         <div>
           <p className="nav-admin-titulo">Logisty Cargo</p>
           <p className="nav-admin-sub">Panel de Oficina</p>

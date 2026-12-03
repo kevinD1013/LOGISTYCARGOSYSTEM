@@ -15,7 +15,7 @@ export default function Iniciosesion({ role, setRole, setPage, doLogin }) {
       {/* Banner Izquierdo */}
       <div className="login-banner">
         <div className="login-marca">
-          <img src="/imagenes/LOGO.jpg" alt="Logo" className="login-logo" />
+          <img src="/imagenes/LOGO.png" alt="Logo" className="login-logo" />
           <div>
             <p className="login-marca-titulo">LOGISTY <span>CARGO</span></p>
             <p className="login-marca-sub">GESTIÓN INTELIGENTE DE MUDANZAS</p>

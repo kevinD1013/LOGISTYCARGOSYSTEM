@@ -1,6 +1,8 @@
--- creamos la base de datos de nuestra empresa
-create database Logisty_Cargo_System;
--- señalamos que vamos a utilizar esta base de datos
+-- LOGISTY CARGO SYSTEM | MySQL 8.0.16 o posterior
+-- Ejecuta este archivo una sola vez en una base nueva de práctica.
+-- Si Logisty_Cargo_System ya existe, no ejecutes sobre ella: usa otra instancia
+-- de pruebas o cambia el nombre en CREATE DATABASE y USE. El script no borra datos.
+create database Logisty_Cargo_System character set utf8mb4 collate utf8mb4_0900_ai_ci;
 use Logisty_Cargo_System;
 
 -- catalogos del modulo 1 usuarios y vehiculos
@@ -110,13 +112,13 @@ create table Usuario (
     id_estado_cuenta int not null,
     id_tipo_documento int not null,
     fecha_registro datetime default current_timestamp,
-    
+
     foreign key (id_rol) -- llave foranea que va directamente a Rol y nos dice que rol es el que va a ingresar
     references Rol(id_rol),
-    
+
     foreign key (id_estado_cuenta) -- llave foranea que va con el estado de la cuenta y nos dice si esta activa o no
     references Estado_cuenta(id_estado_cuenta),
-    
+
     foreign key (id_tipo_documento) -- llave foranea que nos cuenta que tipo de documento tiene el usuario o la cuenta
     references Tipo_Documento(id_tipo_documento)
 );
@@ -129,10 +131,12 @@ create table Vehiculo (
     capacidad_m3 decimal(5,2) not null,
     id_tipo_vehiculo int not null,
     id_estado_vehiculo int not null,
-    
+
+    constraint chk_vehiculo_capacidad check (capacidad_m3 > 0),
+
     foreign key (id_tipo_vehiculo) -- llave foranea que va directamente a que tipo de vehiculo es
     references Tipo_vehiculo(id_tipo_vehiculo),
-    
+
     foreign key (id_estado_vehiculo) -- llave foranea que va directamente a que estado se encuentra el vehiculo si activo en reparacion etc
     references Estado_Vehiculo(id_estado_vehiculo)
 );
@@ -163,15 +167,17 @@ create table Solicitud (
     fecha_deseada date not null,
     observaciones varchar(255),
 
+    constraint chk_solicitud_volumen check (volumen_m3 > 0),
+
     foreign key (id_usuario) -- llave foranea que va directamente al usuario que esta pidiendo el servicio de mudanza
     references Usuario(id_usuario),
-    
+
     foreign key (id_ubicacion_origen) -- llave foranea que nos dice de donde va a salir la mudanza o la carga
     references Ubicacion(id_ubicacion),
-    
+
     foreign key (id_ubicacion_destino) -- llave foranea que nos dice a donde tiene que llegar la mudanza
     references Ubicacion(id_ubicacion),
-    
+
     foreign key (id_estado_servicio) -- llave foranea que va con el estado del servicio si esta registrado programado etc
     references Estado_Servicio(id_estado_servicio)
 );
@@ -183,7 +189,9 @@ create table Inventario_objeto (
     cantidad int not null,
     descripcion varchar(100),
     id_categoria_objeto int not null,
-    
+
+    constraint chk_inventario_cantidad check (cantidad > 0),
+
     foreign key (id_solicitud) -- llave foranea que nos dice a que solicitud o mudanza pertenece este objeto
     references Solicitud(id_solicitud),
 
@@ -197,10 +205,12 @@ create table asignacion_vehiculo (
     id_vehiculo int not null,
     fecha_asignacion datetime,
     observaciones_asignacion varchar(200),
-    
+
+    constraint uq_asignacion_solicitud_vehiculo unique (id_solicitud, id_vehiculo),
+
     foreign key (id_solicitud) -- llave foranea que relaciona la solicitud con el carro asignado
     references Solicitud(id_solicitud),
-    
+
     foreign key (id_vehiculo) -- llave foranea que nos dice cual camion se va a mandar a ese viaje
     references Vehiculo(id_vehiculo)
 );
@@ -211,10 +221,13 @@ create table Parada (
     id_ubicacion int not null,
     numero_orden int not null,
     id_tipo_parada int not null,
-    
+
+    constraint chk_parada_orden check (numero_orden > 0),
+    constraint uq_parada_solicitud_orden unique (id_solicitud, numero_orden),
+
     foreign key (id_solicitud) -- llave foranea que nos dice en cual viaje se hace la parada
     references Solicitud(id_solicitud),
-    
+
     foreign key (id_ubicacion) -- llave foranea que indica la direccion exacta de la parada
     references Ubicacion(id_ubicacion),
 
@@ -229,7 +242,9 @@ create table Pago (
     id_metodo_pago int not null,
     id_estado_pago int not null,
     fecha_pago datetime,
-    
+
+    constraint chk_pago_monto check (monto_total > 0),
+
     foreign key (id_solicitud) -- llave foranea que nos dice a cual solicitud de mudanza pertenece este pago
     references Solicitud(id_solicitud),
 
@@ -249,6 +264,9 @@ create table Conductor (
     id_categoria_licencia int not null,
     anos_experiencia int not null,
 
+    constraint uq_conductor_usuario unique (id_usuario),
+    constraint chk_conductor_experiencia check (anos_experiencia >= 0),
+
     foreign key (id_usuario) -- llave foranea que conecta directamente con la tabla usuario para saber los datos de la persona
     references Usuario(id_usuario),
 
@@ -262,10 +280,12 @@ create table Asignacion_conductor (
     id_asignacion int not null,
     id_rol_conductor_viaje int not null,
     fecha_asignacion datetime default current_timestamp,
-    
+
+    constraint uq_asignacion_conductor unique (id_conductor, id_asignacion),
+
     foreign key (id_conductor) -- llave foranea que nos dice que chofer va a manejar en ese viaje
     references Conductor(id_conductor),
-    
+
     foreign key (id_asignacion) -- llave foranea que conecta con la asignacion del vehiculo para saber en que carro va
     references asignacion_vehiculo(id_asignacion),
 
@@ -283,7 +303,7 @@ create table novedad_incidencia (
 
     foreign key (id_solicitud) -- llave foranea que nos dice en cual mudanza ocurrio el problema o la novedad
     references Solicitud(id_solicitud),
-    
+
     foreign key (id_conductor) -- llave foranea que nos muestra que chofer fue el que reporto la incidencia
     references Conductor(id_conductor),
 
@@ -301,6 +321,8 @@ create table Mantenimiento (
     fecha_mantenimiento date not null,
     observaciones varchar(255) not null,
 
+    constraint chk_mantenimiento_costo check (costo > 0),
+
     foreign key (id_vehiculo) -- llave foranea que nos dice a que camion de la empresa se le hizo el arreglo o revision
     references Vehiculo(id_vehiculo),
 
@@ -316,6 +338,8 @@ create table Gasto_viaje (
     fecha_gasto datetime default current_timestamp,
     descripcion varchar(255),
 
+    constraint chk_gasto_monto check (monto > 0),
+
     foreign key (id_solicitud) -- llave foranea que nos muestra a que viaje o mudanza pertenece este gasto
     references Solicitud(id_solicitud),
 
@@ -325,132 +349,133 @@ create table Gasto_viaje (
 
 -- dml poblando primero los catalogos de cada modulo Datos prueba insert
 
-insert into Rol (nombre_rol) values 
-('cliente'), 
-('conductor'), 
-('administrador'), 
+insert into Rol (nombre_rol) values
+('cliente'),
+('conductor'),
+('administrador'),
 ('auxiliar');
 
-insert into Estado_cuenta (nombre_estado_cuenta) values 
-('activo'), 
+insert into Estado_cuenta (nombre_estado_cuenta) values
+('activo'),
 ('inactivo');
 
-insert into Tipo_Documento (nombre_tipo_documento) values 
-('CC'), 
-('TI'), 
+insert into Tipo_Documento (nombre_tipo_documento) values
+('CC'),
+('TI'),
 ('CE');
 
-insert into Estado_Servicio (nombre_estado_servicio) values 
-('registrado'), 
-('cotizado'), 
-('programado'), 
+insert into Estado_Servicio (nombre_estado_servicio) values
+('registrado'),
+('cotizado'),
+('programado'),
 ('completado');
 
-insert into Tipo_vehiculo (nombre_tipo) values 
-('camion mediano'), 
+insert into Tipo_vehiculo (nombre_tipo) values
+('camion mediano'),
 ('furgon pequeño');
 
-insert into Estado_Vehiculo (nombre_estado_vehiculo) values 
-('disponible'), 
-('en_servicio'), 
+insert into Estado_Vehiculo (nombre_estado_vehiculo) values
+('disponible'),
+('en_servicio'),
 ('mantenimiento');
 
-insert into Ciudad (nombre_ciudad) values 
-('Bogotá'), 
-('Medellín'), 
+insert into Ciudad (nombre_ciudad) values
+('Bogotá'),
+('Medellín'),
 ('Cali');
 
-insert into Tipo_Propiedad (nombre_tipo_propiedad) values 
-('Apartamento'), 
-('Oficina'), 
+insert into Tipo_Propiedad (nombre_tipo_propiedad) values
+('Apartamento'),
+('Oficina'),
 ('Casa');
 
-insert into Categoria_Objeto (nombre_categoria) values 
-('Muebles'), 
-('Electrodomésticos'), 
+insert into Categoria_Objeto (nombre_categoria) values
+('Muebles'),
+('Electrodomésticos'),
 ('Frágil');
 
-insert into Tipo_Parada (nombre_tipo_parada) values 
-('entrega_parcial'), 
+insert into Tipo_Parada (nombre_tipo_parada) values
+('entrega_parcial'),
 ('carga_parcial');
 
-insert into Metodo_Pago (nombre_metodo) values 
-('Efectivo'), 
-('Transferencia'), 
+insert into Metodo_Pago (nombre_metodo) values
+('Efectivo'),
+('Transferencia'),
 ('Tarjeta de Crédito');
 
-insert into Estado_Pago (nombre_estado_pago) values 
-('Pendiente'), 
-('Pagado'), 
+insert into Estado_Pago (nombre_estado_pago) values
+('Pendiente'),
+('Pagado'),
 ('Rechazado');
 
-insert into Categoria_Licencia (nombre_categoria) values 
-('B1'), 
-('C1'), 
-('C2'), 
+insert into Categoria_Licencia (nombre_categoria) values
+('B1'),
+('C1'),
+('C2'),
 ('C3');
 
-insert into Rol_Conductor_Viaje (nombre_rol_viaje) values 
-('Principal'), 
-('Auxiliar'), 
+insert into Rol_Conductor_Viaje (nombre_rol_viaje) values
+('Principal'),
+('Auxiliar'),
 ('Copiloto');
 
-insert into Tipo_Novedad (nombre_tipo_novedad) values 
-('Retraso vial'), 
-('Falla mecánica'), 
+insert into Tipo_Novedad (nombre_tipo_novedad) values
+('Retraso vial'),
+('Falla mecánica'),
 ('Accidente');
 
-insert into Tipo_Mantenimiento (nombre_tipo_mantenimiento) values 
-('Preventivo'), 
+insert into Tipo_Mantenimiento (nombre_tipo_mantenimiento) values
+('Preventivo'),
 ('Correctivo');
 
-insert into Tipo_Gasto (nombre_tipo_gasto) values 
-('Peaje'), 
-('Combustible'), 
+insert into Tipo_Gasto (nombre_tipo_gasto) values
+('Peaje'),
+('Combustible'),
 ('Viáticos');
 
 -- dml con las tablas de entidades principales y operaciones
 
-insert into Usuario (nombre, apellido, documento, correo, password_hash, telefono, id_rol, id_estado_cuenta, id_tipo_documento) values 
-('kevin', 'aragon', '1013122728', 'kaisernoria@gmail.com', 'pochaco', '3116557113', 3, 1, 1),
-('six', 'seventino', '67676767', 'roberto.gomez@logisty.com', 'hash_conductor_456', '3209876543', 2, 1, 1);
+-- Estos usuarios sirven para relacionar datos de prueba; no permiten iniciar sesión.
+insert into Usuario (nombre, apellido, documento, correo, password_hash, telefono, id_rol, id_estado_cuenta, id_tipo_documento) values
+('Andrea', 'Ejemplo', 'DEMO-001', 'cliente@example.invalid', '!SIN_ACCESO!', '0000000001', 1, 1, 1),
+('Camilo', 'Ejemplo', 'DEMO-002', 'conductor@example.invalid', '!SIN_ACCESO!', '0000000002', 2, 1, 1);
 
-insert into Vehiculo (placa, marca, modelo, capacidad_m3, id_tipo_vehiculo, id_estado_vehiculo) values 
+insert into Vehiculo (placa, marca, modelo, capacidad_m3, id_tipo_vehiculo, id_estado_vehiculo) values
 ('LJU787', 'Chevrolet', 'NPR', 23.00, 2, 1);
 
-insert into Ubicacion (direccion, piso_apto, id_ciudad, id_tipo_propiedad) values 
+insert into Ubicacion (direccion, piso_apto, id_ciudad, id_tipo_propiedad) values
 ('Calle 134D # 55-20', 'Piso 3, Apto 302', 1, 1),
 ('Carrera 7 # 45-12', 'Oficina 501', 1, 2);
 
-insert into Solicitud (id_usuario, id_ubicacion_origen, id_ubicacion_destino, id_estado_servicio, volumen_m3, fecha_deseada, observaciones) values 
+insert into Solicitud (id_usuario, id_ubicacion_origen, id_ubicacion_destino, id_estado_servicio, volumen_m3, fecha_deseada, observaciones) values
 (1, 1, 2, 1, 15.00, '2026-05-15', 'Mudanza familiar completa, objetos frágiles en caja 3.');
 
-insert into Inventario_objeto (id_solicitud, nombre_objeto, cantidad, descripcion, id_categoria_objeto) values 
+insert into Inventario_objeto (id_solicitud, nombre_objeto, cantidad, descripcion, id_categoria_objeto) values
 (1, 'Cama doble', 1, 'Madera oscura, desarmada', 1),
 (1, 'Nevera', 1, 'Nevera 300L color gris', 2);
 
-insert into asignacion_vehiculo (id_solicitud, id_vehiculo, fecha_asignacion, observaciones_asignacion) values 
+insert into asignacion_vehiculo (id_solicitud, id_vehiculo, fecha_asignacion, observaciones_asignacion) values
 (1, 1, '2026-05-10 08:30:00', 'Asignado chofer principal y auxiliar.');
 
-insert into Parada (id_solicitud, id_ubicacion, numero_orden, id_tipo_parada) values 
+insert into Parada (id_solicitud, id_ubicacion, numero_orden, id_tipo_parada) values
 (1, 2, 1, 1);
 
-insert into Pago (id_solicitud, monto_total, id_metodo_pago, id_estado_pago, fecha_pago) values 
+insert into Pago (id_solicitud, monto_total, id_metodo_pago, id_estado_pago, fecha_pago) values
 (1, 450000.00, 2, 2, '2026-05-10 09:00:00');
 
-insert into Conductor (id_usuario, licencia_conduccion, id_categoria_licencia, anos_experiencia) values 
+insert into Conductor (id_usuario, licencia_conduccion, id_categoria_licencia, anos_experiencia) values
 (2, 'LIC-987654321', 3, 8);
 
-insert into Asignacion_conductor (id_conductor, id_asignacion, id_rol_conductor_viaje) values 
+insert into Asignacion_conductor (id_conductor, id_asignacion, id_rol_conductor_viaje) values
 (1, 1, 1);
 
-insert into novedad_incidencia (id_solicitud, id_conductor, id_tipo_novedad, descripcion) values 
+insert into novedad_incidencia (id_solicitud, id_conductor, id_tipo_novedad, descripcion) values
 (1, 1, 1, 'Tráfico pesado en la Autopista Norte por incidente menor, retraso estimado de 20 minutos.');
 
-insert into Mantenimiento (id_vehiculo, id_tipo_mantenimiento, costo, fecha_mantenimiento, observaciones) values 
+insert into Mantenimiento (id_vehiculo, id_tipo_mantenimiento, costo, fecha_mantenimiento, observaciones) values
 (1, 1, 350000.00, '2026-03-10', 'Cambio de pastillas de freno delanteras y revisión de niveles.');
 
-insert into Gasto_viaje (id_solicitud, id_tipo_gasto, monto, descripcion) values 
+insert into Gasto_viaje (id_solicitud, id_tipo_gasto, monto, descripcion) values
 (1, 1, 45000.00, 'Peaje Autopista Norte - Trayecto ida y vuelta.'),
 (1, 2, 120000.00, 'Tanqueo de emergencia durante la ruta.');
 
@@ -468,7 +493,7 @@ inner join Rol r on u.id_rol = r.id_rol
 inner join Estado_cuenta est on u.id_estado_cuenta = est.id_estado_cuenta
 inner join Tipo_Documento tip on u.id_tipo_documento = tip.id_tipo_documento;
 
-select 
+select
     s.id_solicitud,
     concat(u_cli.nombre, ' ', u_cli.apellido) as cliente,
     uo.direccion as origen,
@@ -483,7 +508,7 @@ select
     ni.descripcion as detalle_novedad,
     p.monto_total,
     ep.nombre_estado_pago as estado_pago
-from Solicitud s 
+from Solicitud s
 inner join Usuario u_cli on s.id_usuario = u_cli.id_usuario
 inner join Ubicacion uo on s.id_ubicacion_origen = uo.id_ubicacion
 inner join Ciudad ciu_o on uo.id_ciudad = ciu_o.id_ciudad
@@ -494,7 +519,7 @@ left join asignacion_vehiculo av on s.id_solicitud = av.id_solicitud
 left join Vehiculo v on av.id_vehiculo = v.id_vehiculo
 left join Asignacion_conductor ac on av.id_asignacion = ac.id_asignacion
 left join Rol_Conductor_Viaje rcv on ac.id_rol_conductor_viaje = rcv.id_rol_conductor_viaje
-left join Conductor c on ac.id_conductor = c.id_conductor 
+left join Conductor c on ac.id_conductor = c.id_conductor
 left join Usuario u_cond on c.id_usuario = u_cond.id_usuario
 left join novedad_incidencia ni on s.id_solicitud = ni.id_solicitud
 left join Tipo_Novedad tn on ni.id_tipo_novedad = tn.id_tipo_novedad
@@ -502,7 +527,7 @@ left join Pago p on s.id_solicitud = p.id_solicitud
 left join Estado_Pago ep on p.id_estado_pago = ep.id_estado_pago
 where s.id_solicitud = 1;
 
-select 
+select
     'Mantenimiento de Vehículo' as tipo_costo,
     v.placa as referencia,
     tm.nombre_tipo_mantenimiento as detalle,
@@ -514,7 +539,7 @@ inner join Tipo_Mantenimiento tm on m.id_tipo_mantenimiento = tm.id_tipo_manteni
 
 union all
 
-select 
+select
     'Gasto Operativo de Viaje' as tipo_costo,
     concat('Solicitud #', g.id_solicitud) as referencia,
     tg.nombre_tipo_gasto as detalle,
@@ -537,15 +562,21 @@ select
     ubi.direccion as destino,
     ciu_d.nombre_ciudad as ciudad_destino,
     es.nombre_estado_servicio as estado_servicio,
-    p.monto_total as monto_total
-from solicitud s
-inner join usuario u on s.id_usuario = u.id_usuario
-inner join ubicacion ou on s.id_ubicacion_origen = ou.id_ubicacion
-inner join ciudad ciu_o on ou.id_ciudad = ciu_o.id_ciudad
-inner join ubicacion ubi on s.id_ubicacion_destino = ubi.id_ubicacion
-inner join ciudad ciu_d on ubi.id_ciudad = ciu_d.id_ciudad
-inner join estado_servicio es on s.id_estado_servicio = es.id_estado_servicio
-left join pago p on s.id_solicitud = p.id_solicitud;
+    coalesce(p.monto_total, 0.00) as monto_total
+from Solicitud s
+inner join Usuario u on s.id_usuario = u.id_usuario
+inner join Ubicacion ou on s.id_ubicacion_origen = ou.id_ubicacion
+inner join Ciudad ciu_o on ou.id_ciudad = ciu_o.id_ciudad
+inner join Ubicacion ubi on s.id_ubicacion_destino = ubi.id_ubicacion
+inner join Ciudad ciu_d on ubi.id_ciudad = ciu_d.id_ciudad
+inner join Estado_Servicio es on s.id_estado_servicio = es.id_estado_servicio
+left join (
+    select p.id_solicitud, sum(p.monto_total) as monto_total
+    from Pago p
+    inner join Estado_Pago ep on p.id_estado_pago = ep.id_estado_pago
+    where ep.nombre_estado_pago = 'Pagado'
+    group by p.id_solicitud
+) p on s.id_solicitud = p.id_solicitud;
 
 select * from vista_solicitudes_resumen;
 
@@ -559,13 +590,13 @@ create view informacion_contacto_conductor as select
     u.telefono as telefono,
     c.licencia_conduccion as licencia,
     cl.nombre_categoria as categoria,
-    concat(c.anos_experiencia, ' años')  as experiencia 
-        from conductor c
-    inner join usuario u on c.id_usuario = u.id_usuario
-    inner join categoria_licencia cl on c.id_categoria_licencia = cl.id_categoria_licencia;
+    concat(c.anos_experiencia, ' años')  as experiencia
+        from Conductor c
+    inner join Usuario u on c.id_usuario = u.id_usuario
+    inner join Categoria_Licencia cl on c.id_categoria_licencia = cl.id_categoria_licencia;
 
 select * from informacion_contacto_conductor;
-	
+
 -- vista 3 muestra el consolidado de gastos de la empresa unificando taller y viaje
 
 create view  consolidado_gastos_taller_viaje as select
@@ -574,26 +605,25 @@ create view  consolidado_gastos_taller_viaje as select
     tm.nombre_tipo_mantenimiento as 'detalle gasto',
     m.costo as 'valor total',
     m.fecha_mantenimiento as 'fecha mantenimiento'
-    from mantenimiento m
-    inner join vehiculo v on m.id_vehiculo = v.id_vehiculo
-    inner join tipo_mantenimiento tm on m.id_tipo_mantenimiento = tm.id_tipo_mantenimiento
-    
-    union all 
-    
-    select 
+    from Mantenimiento m
+    inner join Vehiculo v on m.id_vehiculo = v.id_vehiculo
+    inner join Tipo_Mantenimiento tm on m.id_tipo_mantenimiento = tm.id_tipo_mantenimiento
+
+    union all
+
+    select
     'Operación de Viaje' AS origen_gasto,
     CONCAT('Solicitud #', g.id_solicitud) AS referencia,
     tg.nombre_tipo_gasto AS detalle_gasto,
     g.monto AS valor_total,
     g.fecha_gasto AS fecha
     FROM Gasto_viaje g INNER JOIN Tipo_Gasto tg ON g.id_tipo_gasto = tg.id_tipo_gasto;
-    
-    select * from consolidado_gastos_taller_via
-     je;
-    
+
+    select * from consolidado_gastos_taller_viaje;
+
     -- vista 4 muestra la flota de vehiculos disponibles para prestacion del servicio
-    
-    create view vista_vehiculos_disponibles as select 
+
+    create view vista_vehiculos_disponibles as select
     v.id_vehiculo,
     v.placa as placa,
     v.marca as marca,
@@ -601,17 +631,17 @@ create view  consolidado_gastos_taller_viaje as select
     v.capacidad_m3 as m3,
     tv.nombre_tipo as tipo_vehiculo,
     ev.nombre_estado_vehiculo as estado_vehiculo
-    from vehiculo v
-    inner join tipo_vehiculo tv on v.id_tipo_vehiculo = tv.id_tipo_vehiculo
-    inner join estado_vehiculo ev on v.id_estado_vehiculo = ev.id_estado_vehiculo
+    from Vehiculo v
+    inner join Tipo_vehiculo tv on v.id_tipo_vehiculo = tv.id_tipo_vehiculo
+    inner join Estado_Vehiculo ev on v.id_estado_vehiculo = ev.id_estado_vehiculo
     where ev.nombre_estado_vehiculo = 'disponible';
-    
+
     select * from vista_vehiculos_disponibles;
 
 -- modulo 6: procedimientos almacenados (STORED PROCEDURES) osea AUTOMATIZACIÓN Y RUTINAS DINÁMICAS
 
 -- procedimiento 1 busca las solicitudes de un cliente especifico usando su id
-	
+
     DELIMITER $
 
 
@@ -620,41 +650,41 @@ create view  consolidado_gastos_taller_viaje as select
 		IN p_id_usuario INT
 	)
 	BEGIN
-		SELECT * 
-		FROM vista_solicitudes_resumen 
+		SELECT *
+		FROM vista_solicitudes_resumen
 		WHERE id_usuario = p_id_usuario;
 		END $
 
 		DELIMITER ;
-        
-call sp_consultar_solicitudes_cliente(1)
+
+call sp_consultar_solicitudes_cliente(1);
 
 
     DELIMITER $
 
 -- procedimiento 2 consulta el historial de mantenimientos de un vehiculo segun su placa
-    
+
 create procedure sp_consultar_mantenimientos_vehiculo(
     in p_placa varchar (20)
     )
     begin
-		select 
+		select
         veh.placa as placa,
         veh.marca as marca,
         veh.modelo as modelo,
 		tipman.nombre_tipo_mantenimiento as tipo_mantenimiento,
         mant.costo as costo_mantenimiento,
         mant.fecha_mantenimiento as fecha_mantenimiento
-        from vehiculo veh  
-        inner join mantenimiento mant on veh.id_vehiculo = mant.id_vehiculo
-        inner join tipo_mantenimiento tipman on mant.id_tipo_mantenimiento = tipman.id_tipo_mantenimiento
+        from Vehiculo veh
+        inner join Mantenimiento mant on veh.id_vehiculo = mant.id_vehiculo
+        inner join Tipo_Mantenimiento tipman on mant.id_tipo_mantenimiento = tipman.id_tipo_mantenimiento
         where veh.placa = p_placa;
-        
+
 	end $
-    
+
     DELIMITER ;
-    
-call sp_consultar_mantenimientos_vehiculo('LJU787');  -- siempre comillas simples para busacr la placa en esta parte 
+
+call sp_consultar_mantenimientos_vehiculo('LJU787');  -- siempre comillas simples para busacr la placa en esta parte
 
 -- procedimiento 3 actualiza el estado operativo de un vehiculo en la flota
 
@@ -665,15 +695,17 @@ create procedure sp_actualizar_estado_vehiculo (
     in p_id_estado_vehiculo int
 )
 begin
-    update vehiculo 
-    set id_estado_vehiculo = p_id_estado_vehiculo 
+    update Vehiculo
+    set id_estado_vehiculo = p_id_estado_vehiculo
     where id_vehiculo = p_id_vehiculo;
 end $
 
 delimiter ;
 
 -- Cambia el vehículo #1 al estado #2
+START TRANSACTION;
 CALL sp_actualizar_estado_vehiculo(1, 2);
+ROLLBACK;
 
 -- procedimiento 4 registra un nuevo mantenimiento preventivo o correctivo para un vehiculo
 
@@ -683,17 +715,20 @@ create procedure sp_registrar_mantenimiento_vehiculo (
     in p_id_vehiculo int,
     in p_id_tipo_mantenimiento int,
     in p_costo decimal(10,2),
-    in p_fecha_mantenimiento date
+    in p_fecha_mantenimiento date,
+    in p_observaciones varchar(255)
 )
 begin
-    insert into mantenimiento (id_vehiculo, id_tipo_mantenimiento, costo, fecha_mantenimiento)
-    values (p_id_vehiculo, p_id_tipo_mantenimiento, p_costo, p_fecha_mantenimiento);
+    insert into Mantenimiento (id_vehiculo, id_tipo_mantenimiento, costo, fecha_mantenimiento, observaciones)
+    values (p_id_vehiculo, p_id_tipo_mantenimiento, p_costo, p_fecha_mantenimiento, p_observaciones);
 end $
 
 delimiter ;
 
 -- ejemplo: guarda un mantenimiento para el vehiculo 1, de tipo 2, que costo 150000.00 el dia 2026-10-24.
-call sp_registrar_mantenimiento_vehiculo(1, 2, 150000.00, '2026-10-24');
+start transaction;
+call sp_registrar_mantenimiento_vehiculo(1, 2, 150000.00, '2026-10-24', 'Revisión del sistema de frenos');
+rollback;
 
 
 
@@ -703,80 +738,36 @@ delimiter $
 
 create function fn_calcular_iva(p_costo decimal(10,2))
 returns decimal (10,2)
+deterministic
+no sql
 begin
  declare v_iva decimal(10,2);
- 
+
  set v_iva =  p_costo * 0.19; -- calculamos el 19% multiplicando el costo por 0.19
- 
+
  return v_iva;
  end $
 
 delimiter ;
 
-select fn_calcular_iva(10000.00) as  valor_iva; -- aqui probamos si funciona correctamente 
+select fn_calcular_iva(10000.00) as  valor_iva; -- aqui probamos si funciona correctamente
 
--- Modulo 8 Disparadores de seguridad si se llega hacer un cambio en las tablas
+-- Reglas y prueba de transacción
+-- CHECK rechaza un costo negativo tanto al insertar como al actualizar.
+-- Ejemplo de rechazo (ejecuta esta línea por separado):
+-- CALL sp_registrar_mantenimiento_vehiculo(1, 2, -50000.00, '2026-10-25', 'Prueba');
 
-delimiter $
+START TRANSACTION;
+UPDATE Vehiculo SET id_estado_vehiculo = 2 WHERE id_vehiculo = 1;
+INSERT INTO Mantenimiento (id_vehiculo, id_tipo_mantenimiento, costo, fecha_mantenimiento, observaciones)
+VALUES (1, 1, 50000.00, '2026-10-25', 'Inspección visual de práctica');
+SELECT id_vehiculo, id_estado_vehiculo FROM Vehiculo WHERE id_vehiculo = 1;
+ROLLBACK; -- Conserva intactos el vehículo y los datos de ejemplo.
 
-create trigger trg_validacion_costo_mantenimiento -- una manera para saber si alguien   modifica las tablas o la informacion 
-
-before insert on mantenimiento
-for each row 
-begin
- 
- if new.costo <= 0 then 
- set new.costo = 0.01;
- end if;
- end $
- 
---  pruebas
-
-delimiter ;
-
-call sp_registrar_mantenimiento_vehiculo(1,2, -50000.00, '2026-10-25');
-
-select * from mantenimiento order by id_mantenimiento desc  limit 1;  -- consultamos el último registro insertado en la tabla mantenimiento para comprobar la corrección
-
- -- Modulo 9
-start transaction;
-
-
-update vehiculo set id_estado_vehiculo = 2 where id_vehiculo = 1;
-insert into mantenimiento (id_vehiculo, id_tipo_mantenimiento, costo, fecha_mantenimiento) values (1, 1, 50000.00, '2026-10-25'); -- comenzamos con las ejecuciones independientes 
-
-
-commit; -- prueba 
-
-
-
-
-create user 'operario_taller'@'localhost' identified by 'taller_2026*';
-
-
-grant select on logisty_cargo_system.vehiculo to 'operario_taller'@'localhost';
-grant insert, update on logisty_cargo_system.mantenimiento to 'operario_taller'@'localhost'; -- permisos para consultar mantenimiento y estado del vehiculo
-
-
-create user 'admin_logistica'@'localhost' identified by 'admin_master_2026*'; -- admin 
-
-grant all privileges on logisty_cargo_system.* to 'admin_logistica'@'localhost';
-
-
-flush privileges; -- actualizamos los privilegios en el servidor de mysql para que los cambios surtan efecto inmediato
-
-delimiter $
-
-create trigger trg_encriptar_password
-before insert on Usuario
-for each row
-begin
-    set new.password_hash = sha2(new.password_hash, 256);
-end $
-
-delimiter ;
-
--- Esto encripta las 2 contraseñas que ya habías guardado antes
-update Usuario set password_hash = sha2('pochaco', 256) where id_usuario = 1;
-update Usuario set password_hash = sha2('hash_conductor_456', 256) where id_usuario = 2;
-
+-- Alcance y seguridad
+-- El prototipo React todavía no se conecta a esta base. password_hash conserva
+-- el campo del modelo; un futuro backend guardará un hash de contraseña seguro,
+-- nunca la contraseña en texto ni un SHA-256 directo.
+-- Los permisos de operación se asignan fuera de este script por el administrador
+-- de MySQL: taller solo consulta vehículos y registra o actualiza mantenimientos.
+-- No se crean cuentas automáticamente ni se incluyen contraseñas en el archivo.

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Logisty_Cargo_System - DBDoc HTML Report</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logisty Cargo System | Diccionario de datos actualizado</title>
   <style>
     /* =========================================================================
        ESTILO CLÁSICO MYSQL WORKBENCH DBDOC HTML REPORT
@@ -340,8 +340,8 @@
          1. REPORT HEADER & METADATA
          ===================================================================== -->
     <div class="report-header">
-      <h1>MySQL Workbench - DBDoc: Schema Report</h1>
-      <p class="report-subtitle">Diccionario de Datos Técnico &mdash; Sistema de Gestión Logística y Transporte de Carga</p>
+      <h1>Diccionario de datos de Logisty Cargo System</h1>
+      <p class="report-subtitle">MySQL 8.4: 30 tablas, 115 columnas y 33 llaves foráneas</p>
     </div>
 
     <div class="table-responsive">
@@ -365,7 +365,7 @@
             <td>30 (17 Catálogos, 13 Entidades)</td>
             <td>4</td>
             <td>5 (4 Procedimientos, 1 Función)</td>
-            <td>2</td>
+            <td>0</td>
           </tr>
         </tbody>
       </table>
@@ -440,11 +440,9 @@
       </div>
 
       <div class="toc-group">
-        <div class="toc-group-title">Disparadores y Seguridad:</div>
+        <div class="toc-group-title">Reglas y seguridad</div>
         <div class="toc-links">
-          <a href="#sec-triggers">trg_validacion_costo_mantenimiento</a>
-          <a href="#sec-triggers">trg_encriptar_password</a>
-          <a href="#sec-seguridad">Usuarios y Privilegios (GRANT)</a>
+          <a href="#sec-reglas">Validaciones CHECK y UNIQUE</a><a href="#sec-seguridad">Permisos de práctica</a>
         </div>
       </div>
     </div>
@@ -1259,7 +1257,7 @@
         <h3>Table: <span class="mono">Usuario</span></h3>
         <div><span class="table-tag">Entidad Principal · Módulo 1</span> <a href="#top" class="back-top">[Subir]</a></div>
       </div>
-      <p class="table-desc">Almacena las personas registradas en el sistema (clientes, conductores, administradores y auxiliares) con cifrado automático SHA-256 en su contraseña.</p>
+      <p class="table-desc">Registra a los usuarios y su rol. El prototipo React no autentica contra esta base.</p>
       <div class="table-responsive">
         <table class="dbdoc-table">
           <thead>
@@ -1333,7 +1331,7 @@
               <td class="center"></td>
               <td class="center"></td>
               <td class="mono"></td>
-              <td>Contraseña cifrada automáticamente en SHA-256 mediante el trigger trg_encriptar_password.</td>
+              <td>Campo para el hash del futuro backend. No se guardan contraseñas de acceso válidas ni se aplica hash mediante un disparador.</td>
             </tr>
             <tr>
               <td class="mono">telefono</td>
@@ -1961,7 +1959,7 @@
               <td class="center"></td>
               <td class="center"></td>
               <td class="mono"></td>
-              <td>Llave foránea hacia Vehiculo asignado al servicio.</td>
+              <td>Llave foránea a Vehiculo. Junto con id_solicitud evita repetir la misma asignación.</td>
             </tr>
             <tr>
               <td class="mono">fecha_asignacion</td>
@@ -2075,7 +2073,7 @@
               <td class="center"></td>
               <td class="center"></td>
               <td class="mono"></td>
-              <td>Orden secuencial de ejecución de la parada en ruta.</td>
+              <td>Orden positivo y único dentro de cada solicitud.</td>
             </tr>
             <tr>
               <td class="fk-col">id_tipo_parada</td>
@@ -2282,10 +2280,10 @@
               <td class="mono">INT</td>
               <td class="center"></td>
               <td class="center check">✓</td>
-              <td class="center"></td>
+              <td class="center check">✓</td>
               <td class="center"></td>
               <td class="mono"></td>
-              <td>Llave foránea hacia Usuario con los datos personales del conductor.</td>
+              <td>Llave foránea única a Usuario: cada usuario puede tener como máximo un perfil de conductor.</td>
             </tr>
             <tr>
               <td class="mono">licencia_conduccion</td>
@@ -2389,7 +2387,7 @@
               <td class="center"></td>
               <td class="center"></td>
               <td class="mono"></td>
-              <td>Llave foránea hacia Conductor asignado al viaje.</td>
+              <td>Llave foránea a Conductor. Un conductor no se repite en la misma asignación.</td>
             </tr>
             <tr>
               <td class="fk-col">id_asignacion</td>
@@ -2639,7 +2637,7 @@
               <td class="center"></td>
               <td class="center"></td>
               <td class="mono"></td>
-              <td>Valor monetario del arreglo (validado &gt; 0 por trg_validacion_costo_mantenimiento).</td>
+              <td>Costo mayor que cero. CHECK rechaza costos inválidos al insertar y al actualizar.</td>
             </tr>
             <tr>
               <td class="mono">fecha_mantenimiento</td>
@@ -2825,8 +2823,8 @@
           <tr>
             <td class="pk-col">vista_solicitudes_resumen</td>
             <td class="mono">id_solicitud, id_usuario, cliente, origen, ciudad_origen, destino, ciudad_destino, estado_servicio, monto_total</td>
-            <td class="mono">solicitud, usuario, ubicacion, ciudad, estado_servicio, pago</td>
-            <td>Muestra el resumen completo de cada solicitud de mudanza con datos del cliente, direcciones, estado y monto total pagado.</td>
+            <td class="mono">Solicitud, Usuario, Ubicacion, Ciudad, Estado_Servicio, Pago, Estado_Pago</td>
+            <td>Una fila por solicitud. El monto total suma solo pagos con estado Pagado y vale cero si no hay ninguno.</td>
           </tr>
           <tr>
             <td class="pk-col">informacion_contacto_conductor</td>
@@ -2886,85 +2884,31 @@
           <tr>
             <td class="pk-col">sp_registrar_mantenimiento_vehiculo</td>
             <td class="mono">PROCEDURE</td>
-            <td class="mono">IN p_id_vehiculo INT, IN p_id_tipo_mantenimiento INT, IN p_costo DECIMAL(10,2), IN p_fecha_mantenimiento DATE</td>
-            <td>Registra una nueva orden de mantenimiento preventivo o correctivo para un vehículo en la tabla <span class="mono">mantenimiento</span>.</td>
+            <td class="mono">IN p_id_vehiculo INT, IN p_id_tipo_mantenimiento INT, IN p_costo DECIMAL(10,2), IN p_fecha_mantenimiento DATE, IN p_observaciones VARCHAR(255)</td>
+            <td>Registra el mantenimiento con observación obligatoria y costo mayor que cero.</td>
           </tr>
           <tr>
             <td class="pk-col">fn_calcular_iva</td>
             <td class="mono">FUNCTION</td>
-            <td class="mono">p_costo DECIMAL(10,2) &rarr; RETURNS DECIMAL(10,2)</td>
-            <td>Calcula el 19% correspondiente al impuesto IVA multiplicando el costo recibido por <span class="mono">0.19</span>.</td>
+            <td class="mono">p_costo DECIMAL(10,2) → RETURNS DECIMAL(10,2)</td>
+            <td>Calcula un IVA de ejemplo del 19 % sobre el costo recibido. Con la misma entrada devuelve el mismo resultado.</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- =====================================================================
-         6. DISPARADORES (TRIGGERS - 2)
-         ===================================================================== -->
-    <h2 class="section-title" id="sec-triggers">Disparadores (Triggers - 2)</h2>
+    <h2 class="section-title" id="sec-reglas">Validaciones y claves únicas</h2>
     <div class="table-responsive">
       <table class="dbdoc-table">
         <thead>
-          <tr>
-            <th>Trigger Name</th>
-            <th>Timing &amp; Event</th>
-            <th>Target Table</th>
-            <th>Description</th>
-          </tr>
+          <tr><th>Regla</th><th>Tabla</th><th>Qué comprueba</th></tr>
         </thead>
-        <tbody>
-          <tr>
-            <td class="pk-col">trg_validacion_costo_mantenimiento</td>
-            <td class="mono">BEFORE INSERT</td>
-            <td class="mono">mantenimiento</td>
-            <td>Valida que el costo de mantenimiento sea mayor a cero; si <span class="mono">NEW.costo &lt;= 0</span>, lo ajusta automáticamente a <span class="mono">0.01</span>.</td>
-          </tr>
-          <tr>
-            <td class="pk-col">trg_encriptar_password</td>
-            <td class="mono">BEFORE INSERT</td>
-            <td class="mono">Usuario</td>
-            <td>Cifra automáticamente la contraseña entrante mediante <span class="mono">SHA2(NEW.password_hash, 256)</span> antes de insertarla en <span class="mono">Usuario</span>.</td>
-          </tr>
-        </tbody>
+        <tbody><tr><td>CHECK</td><td>Vehiculo y Solicitud</td><td>Capacidad y volumen mayores que cero.</td></tr><tr><td>CHECK</td><td>Inventario_objeto y Parada</td><td>Cantidad y número de orden mayores que cero.</td></tr><tr><td>CHECK</td><td>Pago, Mantenimiento y Gasto_viaje</td><td>Montos y costos mayores que cero.</td></tr><tr><td>CHECK</td><td>Conductor</td><td>Años de experiencia mayores o iguales a cero.</td></tr><tr><td>UNIQUE</td><td>Conductor</td><td>Un perfil como máximo por usuario.</td></tr><tr><td>UNIQUE</td><td>Parada</td><td>El orden no se repite dentro de una solicitud.</td></tr><tr><td>UNIQUE</td><td>asignacion_vehiculo</td><td>No se repite el vehículo en la misma solicitud.</td></tr><tr><td>UNIQUE</td><td>Asignacion_conductor</td><td>No se repite el mismo conductor dentro de una asignación.</td></tr></tbody>
       </table>
     </div>
 
-    <!-- =====================================================================
-         7. SEGURIDAD Y PRIVILEGIOS (USERS & GRANTS)
-         ===================================================================== -->
-    <h2 class="section-title" id="sec-seguridad">Seguridad y Privilegios (Users &amp; Grants)</h2>
-    <div class="table-responsive">
-      <table class="dbdoc-table">
-        <thead>
-          <tr>
-            <th>User Account</th>
-            <th>Privileges Granted</th>
-            <th>Target Object</th>
-            <th>Role Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="pk-col">'operario_taller'@'localhost'</td>
-            <td class="mono">SELECT<br/>INSERT, UPDATE</td>
-            <td class="mono">Logisty_Cargo_System.vehiculo<br/>Logisty_Cargo_System.mantenimiento</td>
-            <td>Operario de taller con acceso restringido para consultar vehículos y registrar o actualizar mantenimientos.</td>
-          </tr>
-          <tr>
-            <td class="pk-col">'admin_logistica'@'localhost'</td>
-            <td class="mono">ALL PRIVILEGES</td>
-            <td class="mono">Logisty_Cargo_System.*</td>
-            <td>Administrador general del sistema con control total sobre todas las tablas y objetos del esquema.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="report-footer">
-      <span>Generated by MySQL Workbench DBDoc &mdash; Schema: <strong>Logisty_Cargo_System</strong></span>
-      <span>30 Tablas &middot; 33 Foreign Keys &middot; 4 Vistas &middot; 5 Rutinas &middot; 2 Triggers</span>
-    </div>
+    <h2 class="section-title" id="sec-seguridad">Permisos de práctica y autenticación</h2>
+    <p>El script no crea cuentas ni incluye contraseñas fijas. El administrador de MySQL asigna los permisos. Por ejemplo, el perfil de taller consulta vehículos y registra mantenimientos. La autenticación de la aplicación queda pendiente del backend.</p><div class="report-footer"><span>Diccionario actualizado a partir del SQL de Logisty Cargo System</span><span>30 tablas | 115 columnas | 33 llaves foráneas | 4 vistas | 5 rutinas | 0 triggers</span></div>
 
   </div>
 
