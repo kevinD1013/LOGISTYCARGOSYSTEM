@@ -45,4 +45,4 @@ Abre la dirección que muestra Vite en la terminal. Si ya clonaste el repositori
 - **[`DOCUMENTOS/`](DOCUMENTOS/README.md)**: entregables del proyecto, desde los requisitos hasta la validación.
 - **[Cómo aportar](CONTRIBUTING.md)**: pasos para trabajar en una rama y probar los cambios antes de unirlos.
 
-**Equipo del proyecto:** Kevin, Jannys, Juan Sebastián y José.
+**Equipo del proyecto:** Kevin, Jannys, Juan Sebastián y Santiago.
