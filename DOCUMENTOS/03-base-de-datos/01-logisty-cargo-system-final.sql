@@ -1,7 +1,5 @@
 -- LOGISTY CARGO SYSTEM | MySQL 8.0.16 o posterior
--- Ejecuta este archivo una sola vez en una base nueva de práctica.
--- Si Logisty_Cargo_System ya existe, no ejecutes sobre ella: usa otra instancia
--- de pruebas o cambia el nombre en CREATE DATABASE y USE. El script no borra datos.
+
 create database Logisty_Cargo_System;
 use Logisty_Cargo_System;
 

@@ -1,5 +1,5 @@
 -- Logisty Cargo System | Tablas y relaciones
--- Crea una base nueva de práctica. Si ya existe, no continúes con la carga.
+-- Crea la base de práctica y sus tablas.
 -- MySQL 8.0.16 o posterior. Este archivo no borra datos.
 create database Logisty_Cargo_Sustentacion;
 use Logisty_Cargo_Sustentacion;

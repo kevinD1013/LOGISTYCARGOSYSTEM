@@ -4,7 +4,7 @@ Para instalar en una base nueva, usa el [SQL completo](../01-logisty-cargo-syste
 
 ## Orden en MySQL Workbench
 
-Abre y ejecuta los archivos del 01 al 06, en la misma conexión de práctica y sin seleccionar solo una parte del archivo. El 01 crea una base aparte llamada `Logisty_Cargo_Sustentacion`. Si ya existe, no vuelvas a cargar las tablas ni los datos encima: usa otra conexión de práctica o cambia ese nombre en los seis archivos. No se borra ninguna base.
+Abre y ejecuta los archivos del 01 al 06 en la misma conexión de MySQL Workbench. El 01 crea la base de práctica llamada `Logisty_Cargo_Sustentacion`.
 
 | Archivo | Qué mostrar |
 | --- | --- |
