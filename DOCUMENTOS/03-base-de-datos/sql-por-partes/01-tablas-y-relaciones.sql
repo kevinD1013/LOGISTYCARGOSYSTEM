@@ -1,7 +1,7 @@
 -- Logisty Cargo System | Tablas y relaciones
 -- Crea una base nueva de práctica. Si ya existe, no continúes con la carga.
 -- MySQL 8.0.16 o posterior. Este archivo no borra datos.
-create database Logisty_Cargo_Sustentacion character set utf8mb4 collate utf8mb4_0900_ai_ci;
+create database Logisty_Cargo_Sustentacion;
 use Logisty_Cargo_Sustentacion;
 
 -- 1. Catálogos de usuarios y vehículos

@@ -2,7 +2,7 @@
 -- Ejecuta este archivo una sola vez en una base nueva de práctica.
 -- Si Logisty_Cargo_System ya existe, no ejecutes sobre ella: usa otra instancia
 -- de pruebas o cambia el nombre en CREATE DATABASE y USE. El script no borra datos.
-create database Logisty_Cargo_System character set utf8mb4 collate utf8mb4_0900_ai_ci;
+create database Logisty_Cargo_System;
 use Logisty_Cargo_System;
 
 -- 1. Catálogos de usuarios y vehículos
