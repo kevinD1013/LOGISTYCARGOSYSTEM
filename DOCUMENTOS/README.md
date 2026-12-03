@@ -1,14 +1,15 @@
-# Documentos de Logisty Cargo System
+# Documentación de Logisty Cargo System
 
-Este índice te lleva a los archivos donde ya están guardados. Para abrir la aplicación actual, vuelve al [README principal](../README.md): las versiones en HTML de esta carpeta corresponden al prototipo anterior.
+Los entregables están ordenados en el mismo recorrido que seguimos al hacer el proyecto: primero entendimos el problema, luego diseñamos los procesos y la base de datos, armamos el prototipo y lo validamos.
 
-| Etapa | Qué consultar |
+| Carpeta | Qué hay dentro |
 | --- | --- |
-| **01 · Documentación** | [Entrevista](01_DOCUMENTACION/Entrevista/) · [Requisitos funcionales](01_DOCUMENTACION/Requisitos/) · [Fichas técnicas](01_DOCUMENTACION/Ficha_Tecnica/) · [Propuesta técnica](01_DOCUMENTACION/Propuesta_Tecnica/) · [Validación del prototipo](01_DOCUMENTACION/Validacion_Prototipo/) |
-| **02 · Análisis** | [Casos de uso](02_ANALISIS/Casos_de_Uso/CASOS%20DE%20USO%20TR2/) · [Normalización en Excel](02_ANALISIS/Casos_de_Uso/Normalizacion_Logisty_Cargo_System%20%281%29.xlsx) · [Diccionario de datos exportado](02_ANALISIS/Casos_de_Uso/logisty_cargo_system_diccionario_de_datos_mysql_workbench_dbdoc.html) |
-| **03 · Diagramas UML** | [Clases](03_MODELADO_UML/Diagrama%20de%20clases/) · [Despliegue](03_MODELADO_UML/Diagrama%20de%20despliegue/) |
-| **04 · Base de datos** | [SQL final para MySQL](04_BASE_DE_DATOS/Logisty_Cargo_System%20FINAL.sql) · [Modelo editable de MySQL Workbench](04_BASE_DE_DATOS/MySQL_Workbench/) · [Modelos E-R anteriores](04_BASE_DE_DATOS/ER/) |
-| **05 · Prototipo anterior** | [Prototipo HTML navegable](05_PROTOTIPO/pagina%20navegable/Logisticargo/index.html) · [Versiones HTML](05_PROTOTIPO/Versiones_HTML/) · [Mockups guardados](05_PROTOTIPO/MACKUPS/) |
-| **06 · Pruebas** | [Recorrido de demostración y pendientes](06_GUIA_DE_PRUEBAS.md) |
+| [**01 · Requisitos y propuesta**](01-requisitos-y-propuesta/) | Entrevista, requisitos, especificación IEEE, propuesta técnica, fichas y comparativas. |
+| [**02 · Análisis y diagramas**](02-analisis-y-diagramas/) | Casos de uso, diagramas de clases y despliegue, con archivos editables cuando estaban disponibles. |
+| [**03 · Base de datos**](03-base-de-datos/) | [SQL final](03-base-de-datos/01-logisty-cargo-system-final.sql), [normalización](03-base-de-datos/02-normalizacion.xlsx), [diccionario](03-base-de-datos/03-diccionario-de-datos.html) y modelos de Workbench. |
+| [**04 · Prototipos**](04-prototipos/) | Prototipos HTML anteriores al proyecto en React: [versión v4 final](04-prototipos/logisty-cargo-v4-final.html) y [versión navegable](04-prototipos/html-navegable/index.html). |
+| [**05 · Validación y pruebas**](05-validacion-y-pruebas/) | [Validación del prototipo](05-validacion-y-pruebas/validacion-del-prototipo.docx), [recorrido de prueba](05-validacion-y-pruebas/guia-de-pruebas.md) y pendientes detectados. |
+| [**06 · Presentación**](06-presentacion/) | Diapositivas de Logisty Cargo System. |
+| [**99 · Archivo histórico**](99-archivo/) | Copias idénticas, versiones anteriores y notas originales. Se conservan para consultar el avance del equipo. |
 
-**Para la entrega:** si hay dos copias de una propuesta o validación, confirma con el equipo cuál fue la última aprobada. Los archivos sueltos y [las comparativas](COMPARATIVAS/) se conservan donde estaban; no se borraron ni se eligió una versión final sin validarla con el equipo. Para ver el diccionario HTML como página, descarga el archivo y ábrelo en el navegador.
+Desde GitHub puedes descargar los archivos HTML para abrirlos como páginas. Para el prototipo navegable, conserva su carpeta completa: usa CSS, JavaScript e imágenes de esa misma carpeta. Para correr la app actual, usa el [README principal](../README.md#ejecutar-el-proyecto).
