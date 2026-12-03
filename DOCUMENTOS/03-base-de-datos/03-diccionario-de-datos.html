@@ -1,0 +1,2943 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logisty Cargo System | Diccionario de datos actualizado</title>
+  <style>
+    /* =========================================================================
+       ESTILO CLÁSICO MYSQL WORKBENCH DBDOC HTML REPORT
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #FFFFFF;
+      color: #222222;
+      font-family: Verdana, Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    /* Barra superior sutil de utilidades (oculta al imprimir) */
+    #utility-bar {
+      background-color: #F4F6F8;
+      border-bottom: 1px solid #CCCCCC;
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #utility-bar .util-label {
+      font-size: 11px;
+      color: #555555;
+    }
+
+    #utility-bar .util-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wb-btn {
+      font-family: Verdana, Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      color: #1F3A5F;
+      background-color: #E8EEF5;
+      border: 1px solid #B5C4D6;
+      border-radius: 3px;
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+
+    .wb-btn:hover {
+      background-color: #DCE5F0;
+      border-color: #8FA6C2;
+    }
+
+    /* Contenedor principal del reporte */
+    .report-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 24px 40px 24px;
+    }
+
+    /* Encabezado principal del reporte DBDoc */
+    .report-header {
+      border-bottom: 2px solid #2C4D75;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+
+    .report-header h1 {
+      margin: 0 0 4px 0;
+      font-size: 18px;
+      font-weight: bold;
+      color: #1F3A5F;
+    }
+
+    .report-header .report-subtitle {
+      margin: 0;
+      font-size: 11px;
+      color: #555555;
+    }
+
+    /* Títulos de sección */
+    h2.section-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #1F3A5F;
+      background-color: #E8EEF5;
+      border: 1px solid #CCCCCC;
+      border-left: 4px solid #2C4D75;
+      padding: 6px 10px;
+      margin: 26px 0 12px 0;
+    }
+
+    /* Encabezado de cada tabla */
+    .table-block {
+      margin-bottom: 22px;
+      page-break-inside: avoid;
+    }
+
+    .table-heading {
+      background-color: #F4F6F8;
+      border: 1px solid #CCCCCC;
+      border-bottom: none;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .table-heading h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: bold;
+      color: #1F3A5F;
+    }
+
+    .table-heading .table-tag {
+      font-size: 10px;
+      color: #555555;
+      background-color: #E8EEF5;
+      border: 1px solid #CCCCCC;
+      padding: 1px 6px;
+      border-radius: 2px;
+    }
+
+    .table-desc {
+      margin: 0;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: #444444;
+      background-color: #FFFFFF;
+      border-left: 1px solid #CCCCCC;
+      border-right: 1px solid #CCCCCC;
+    }
+
+    /* Tablas clásicas estilo DBDoc */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.dbdoc-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #CCCCCC;
+      font-size: 11.5px;
+      background-color: #FFFFFF;
+    }
+
+    table.dbdoc-table th {
+      background-color: #E8EEF5;
+      color: #1F3A5F;
+      font-weight: bold;
+      text-align: left;
+      padding: 5px 8px;
+      border: 1px solid #CCCCCC;
+      white-space: nowrap;
+    }
+
+    table.dbdoc-table td {
+      padding: 5px 8px;
+      border: 1px solid #CCCCCC;
+      vertical-align: top;
+    }
+
+    table.dbdoc-table tr:nth-child(even) td {
+      background-color: #FAFAFA;
+    }
+
+    table.dbdoc-table th.center,
+    table.dbdoc-table td.center {
+      text-align: center;
+      width: 34px;
+    }
+
+    /* Subtabla de Foreign Keys */
+    .fk-subheading {
+      font-size: 11px;
+      font-weight: bold;
+      color: #333333;
+      background-color: #F4F6F8;
+      border-left: 1px solid #CCCCCC;
+      border-right: 1px solid #CCCCCC;
+      padding: 4px 10px;
+    }
+
+    table.fk-table th {
+      background-color: #F4F6F8;
+      color: #333333;
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+
+    table.fk-table td {
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+
+    /* Tipografía monoespaciada para nombres técnicos y SQL */
+    .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11.5px;
+    }
+
+    .pk-col {
+      font-family: Consolas, "Courier New", monospace;
+      font-weight: bold;
+      color: #111111;
+    }
+
+    .fk-col {
+      font-family: Consolas, "Courier New", monospace;
+      color: #1F3A5F;
+    }
+
+    .check {
+      font-weight: bold;
+      color: #1F3A5F;
+    }
+
+    /* Índice del esquema */
+    .toc-box {
+      border: 1px solid #CCCCCC;
+      background-color: #FFFFFF;
+      padding: 10px 14px;
+      margin-bottom: 20px;
+    }
+
+    .toc-group {
+      margin-bottom: 8px;
+    }
+
+    .toc-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .toc-group-title {
+      font-weight: bold;
+      color: #1F3A5F;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+
+    .toc-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11px;
+    }
+
+    .toc-links a {
+      color: #1F3A5F;
+      text-decoration: none;
+    }
+
+    .toc-links a:hover {
+      text-decoration: underline;
+    }
+
+    .back-top {
+      font-size: 10.5px;
+      color: #1F3A5F;
+      text-decoration: none;
+    }
+
+    .back-top:hover {
+      text-decoration: underline;
+    }
+
+    .report-footer {
+      margin-top: 28px;
+      padding-top: 10px;
+      border-top: 1px solid #CCCCCC;
+      font-size: 10.5px;
+      color: #666666;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Reglas de impresión PDF */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      #utility-bar,
+      .back-top {
+        display: none !important;
+      }
+
+      body {
+        font-size: 10.5px;
+      }
+
+      .report-container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      table.dbdoc-table {
+        font-size: 10px;
+      }
+
+      .table-block {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR DE UTILIDADES (NO SE IMPRIME NI SE INCLUYE EN EL HTML DESCARGADO) -->
+  <div id="utility-bar">
+    <span class="util-label">Vista previa de reporte estándar <strong>MySQL Workbench DBDoc</strong></span>
+    <div class="util-actions">
+      <button type="button" class="wb-btn" id="btn-download-html">Descargar HTML</button>
+      <button type="button" class="wb-btn" id="btn-print-pdf">Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+
+  <div class="report-container" id="top">
+
+    <!-- =====================================================================
+         1. REPORT HEADER & METADATA
+         ===================================================================== -->
+    <div class="report-header">
+      <h1>Diccionario de datos de Logisty Cargo System</h1>
+      <p class="report-subtitle">MySQL 8.4: 30 tablas, 115 columnas y 33 llaves foráneas</p>
+    </div>
+
+    <div class="table-responsive">
+      <table class="dbdoc-table">
+        <thead>
+          <tr>
+            <th>Schema</th>
+            <th>Engine</th>
+            <th>Charset</th>
+            <th>Total Tablas</th>
+            <th>Vistas</th>
+            <th>Rutinas</th>
+            <th>Triggers</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono"><strong>Logisty_Cargo_System</strong></td>
+            <td class="mono">InnoDB</td>
+            <td class="mono">utf8mb4</td>
+            <td>30 (17 Catálogos, 13 Entidades)</td>
+            <td>4</td>
+            <td>5 (4 Procedimientos, 1 Función)</td>
+            <td>0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- =====================================================================
+         2. ÍNDICE DEL ESQUEMA (TABLE OF CONTENTS)
+         ===================================================================== -->
+    <h2 class="section-title">Índice del Esquema (Table of Contents)</h2>
+    <div class="toc-box">
+      <div class="toc-group">
+        <div class="toc-group-title">Tablas — Catálogos (17):</div>
+        <div class="toc-links">
+          <a href="#tbl-Rol">Rol</a>
+          <a href="#tbl-Estado_cuenta">Estado_cuenta</a>
+          <a href="#tbl-Tipo_Documento">Tipo_Documento</a>
+          <a href="#tbl-Estado_Servicio">Estado_Servicio</a>
+          <a href="#tbl-Tipo_vehiculo">Tipo_vehiculo</a>
+          <a href="#tbl-Estado_Vehiculo">Estado_Vehiculo</a>
+          <a href="#tbl-Ciudad">Ciudad</a>
+          <a href="#tbl-Tipo_Propiedad">Tipo_Propiedad</a>
+          <a href="#tbl-Categoria_Objeto">Categoria_Objeto</a>
+          <a href="#tbl-Tipo_Parada">Tipo_Parada</a>
+          <a href="#tbl-Metodo_Pago">Metodo_Pago</a>
+          <a href="#tbl-Estado_Pago">Estado_Pago</a>
+          <a href="#tbl-Categoria_Licencia">Categoria_Licencia</a>
+          <a href="#tbl-Rol_Conductor_Viaje">Rol_Conductor_Viaje</a>
+          <a href="#tbl-Tipo_Novedad">Tipo_Novedad</a>
+          <a href="#tbl-Tipo_Mantenimiento">Tipo_Mantenimiento</a>
+          <a href="#tbl-Tipo_Gasto">Tipo_Gasto</a>
+        </div>
+      </div>
+
+      <div class="toc-group">
+        <div class="toc-group-title">Tablas — Entidades Principales y Transaccionales (13):</div>
+        <div class="toc-links">
+          <a href="#tbl-Usuario">Usuario</a>
+          <a href="#tbl-Vehiculo">Vehiculo</a>
+          <a href="#tbl-Ubicacion">Ubicacion</a>
+          <a href="#tbl-Solicitud">Solicitud</a>
+          <a href="#tbl-Inventario_objeto">Inventario_objeto</a>
+          <a href="#tbl-asignacion_vehiculo">asignacion_vehiculo</a>
+          <a href="#tbl-Parada">Parada</a>
+          <a href="#tbl-Pago">Pago</a>
+          <a href="#tbl-Conductor">Conductor</a>
+          <a href="#tbl-Asignacion_conductor">Asignacion_conductor</a>
+          <a href="#tbl-novedad_incidencia">novedad_incidencia</a>
+          <a href="#tbl-Mantenimiento">Mantenimiento</a>
+          <a href="#tbl-Gasto_viaje">Gasto_viaje</a>
+        </div>
+      </div>
+
+      <div class="toc-group">
+        <div class="toc-group-title">Vistas (4):</div>
+        <div class="toc-links">
+          <a href="#sec-vistas">vista_solicitudes_resumen</a>
+          <a href="#sec-vistas">informacion_contacto_conductor</a>
+          <a href="#sec-vistas">consolidado_gastos_taller_viaje</a>
+          <a href="#sec-vistas">vista_vehiculos_disponibles</a>
+        </div>
+      </div>
+
+      <div class="toc-group">
+        <div class="toc-group-title">Procedimientos y Funciones (5):</div>
+        <div class="toc-links">
+          <a href="#sec-rutinas">sp_consultar_solicitudes_cliente</a>
+          <a href="#sec-rutinas">sp_consultar_mantenimientos_vehiculo</a>
+          <a href="#sec-rutinas">sp_actualizar_estado_vehiculo</a>
+          <a href="#sec-rutinas">sp_registrar_mantenimiento_vehiculo</a>
+          <a href="#sec-rutinas">fn_calcular_iva</a>
+        </div>
+      </div>
+
+      <div class="toc-group">
+        <div class="toc-group-title">Reglas y seguridad</div>
+        <div class="toc-links">
+          <a href="#sec-reglas">Validaciones CHECK y UNIQUE</a><a href="#sec-seguridad">Permisos de práctica</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         3. TABLAS DEL ESQUEMA (17 CATÁLOGOS + 13 ENTIDADES)
+         ===================================================================== -->
+    <h2 class="section-title">Tablas del Esquema (30)</h2>
+
+    <!-- 1. Rol -->
+    <div class="table-block" id="tbl-Rol">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Rol</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 1</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de roles o perfiles de acceso dentro del sistema (cliente, conductor, administrador, auxiliar).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_rol</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único autoincremental del rol.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_rol</td>
+              <td class="mono">VARCHAR(30)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Nombre único del perfil de usuario asignado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. Estado_cuenta -->
+    <div class="table-block" id="tbl-Estado_cuenta">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Estado_cuenta</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 1</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo que define si la cuenta de un usuario se encuentra activa o inactiva.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_estado_cuenta</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del estado de cuenta.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_estado_cuenta</td>
+              <td class="mono">VARCHAR(30)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Descripción única del estado de habilitación (activo, inactivo).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Tipo_Documento -->
+    <div class="table-block" id="tbl-Tipo_Documento">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Tipo_Documento</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 1</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de tipos de documento de identidad legales permitidos para usuarios (CC, TI, CE).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_tipo_documento</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del tipo de documento.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_tipo_documento</td>
+              <td class="mono">VARCHAR(30)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Sigla o nombre único del tipo de documento de identidad.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. Estado_Servicio -->
+    <div class="table-block" id="tbl-Estado_Servicio">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Estado_Servicio</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 1</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de estados del ciclo de vida de una solicitud (registrado, cotizado, programado, completado).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_estado_servicio</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del estado de servicio.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_estado_servicio</td>
+              <td class="mono">VARCHAR(30)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Nombre único de la etapa en que se encuentra el servicio.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. Tipo_vehiculo -->
+    <div class="table-block" id="tbl-Tipo_vehiculo">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Tipo_vehiculo</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 1</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de clasificación de vehículos de transporte según su tipología (camion mediano, furgon pequeño).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_tipo_vehiculo</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del tipo de vehículo.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_tipo</td>
+              <td class="mono">VARCHAR(50)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Denominación única de la clase de vehículo de carga.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. Estado_Vehiculo -->
+    <div class="table-block" id="tbl-Estado_Vehiculo">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Estado_Vehiculo</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 1</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de disponibilidad operativa de la flota vehicular (disponible, en_servicio, mantenimiento).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_estado_vehiculo</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del estado del vehículo.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_estado_vehiculo</td>
+              <td class="mono">VARCHAR(50)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Situación operativa actual de la unidad vehicular.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 7. Ciudad -->
+    <div class="table-block" id="tbl-Ciudad">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Ciudad</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de ciudades con cobertura operativa para ubicaciones de origen, destino y paradas.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_ciudad</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único de la ciudad.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_ciudad</td>
+              <td class="mono">VARCHAR(50)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Nombre único de la ciudad (Bogotá, Medellín, Cali).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 8. Tipo_Propiedad -->
+    <div class="table-block" id="tbl-Tipo_Propiedad">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Tipo_Propiedad</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de tipos de inmueble asociados a una dirección física (Apartamento, Oficina, Casa).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_tipo_propiedad</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del tipo de propiedad.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_tipo_propiedad</td>
+              <td class="mono">VARCHAR(30)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Clasificación única del inmueble de carga o descarga.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 9. Categoria_Objeto -->
+    <div class="table-block" id="tbl-Categoria_Objeto">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Categoria_Objeto</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo que clasifica los enseres transportados según su naturaleza (Muebles, Electrodomésticos, Frágil).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_categoria_objeto</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único de la categoría de objeto.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_categoria</td>
+              <td class="mono">VARCHAR(50)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Nombre único de la categoría de mercancía o mueble.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 10. Tipo_Parada -->
+    <div class="table-block" id="tbl-Tipo_Parada">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Tipo_Parada</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo que especifica la operación realizada en paradas intermedias (entrega_parcial, carga_parcial).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_tipo_parada</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del tipo de parada.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_tipo_parada</td>
+              <td class="mono">VARCHAR(30)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Acción logística ejecutada en la escala del recorrido.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 11. Metodo_Pago -->
+    <div class="table-block" id="tbl-Metodo_Pago">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Metodo_Pago</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de medios de pago aceptados por la empresa (Efectivo, Transferencia, Tarjeta de Crédito).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_metodo_pago</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del método de pago.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_metodo</td>
+              <td class="mono">VARCHAR(30)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Nombre único del canal financiero de pago.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 12. Estado_Pago -->
+    <div class="table-block" id="tbl-Estado_Pago">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Estado_Pago</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de estados de liquidación financiera de un servicio (Pendiente, Pagado, Rechazado).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_estado_pago</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del estado del pago.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_estado_pago</td>
+              <td class="mono">VARCHAR(30)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Estado de confirmación del recaudo monetario.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 13. Categoria_Licencia -->
+    <div class="table-block" id="tbl-Categoria_Licencia">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Categoria_Licencia</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 3</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo oficial de categorías de licencia de conducción vigentes (B1, C1, C2, C3).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_categoria_licencia</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único de la categoría de licencia.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_categoria</td>
+              <td class="mono">VARCHAR(10)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Código reglamentario de la licencia de conducción.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 14. Rol_Conductor_Viaje -->
+    <div class="table-block" id="tbl-Rol_Conductor_Viaje">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Rol_Conductor_Viaje</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 3</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de funciones de la tripulación asignada a un viaje (Principal, Auxiliar, Copiloto).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_rol_conductor_viaje</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del rol del conductor en el viaje.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_rol_viaje</td>
+              <td class="mono">VARCHAR(30)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Cargo o función operativa desempeñada en la ruta.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 15. Tipo_Novedad -->
+    <div class="table-block" id="tbl-Tipo_Novedad">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Tipo_Novedad</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 3</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de tipificación de contingencias en ruta (Retraso vial, Falla mecánica, Accidente).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_tipo_novedad</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del tipo de novedad.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_tipo_novedad</td>
+              <td class="mono">VARCHAR(50)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Clasificación única del incidente reportado en operación.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 16. Tipo_Mantenimiento -->
+    <div class="table-block" id="tbl-Tipo_Mantenimiento">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Tipo_Mantenimiento</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 4</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de modalidades de intervención mecánica en taller (Preventivo, Correctivo).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_tipo_mantenimiento</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del tipo de mantenimiento.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_tipo_mantenimiento</td>
+              <td class="mono">VARCHAR(30)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Tipo de revisión o reparación realizada al vehículo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 17. Tipo_Gasto -->
+    <div class="table-block" id="tbl-Tipo_Gasto">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Tipo_Gasto</span></h3>
+        <div><span class="table-tag">Catálogo · Módulo 4</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Catálogo de rubros de gastos operativos durante un viaje (Peaje, Combustible, Viáticos).</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_tipo_gasto</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del tipo de gasto.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_tipo_gasto</td>
+              <td class="mono">VARCHAR(50)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Concepto único del egreso operativo generado en ruta.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 18. Usuario -->
+    <div class="table-block" id="tbl-Usuario">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Usuario</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 1</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Registra a los usuarios y su rol. El prototipo React no autentica contra esta base.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_usuario</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único autoincremental del usuario.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre</td>
+              <td class="mono">VARCHAR(50)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Nombres del usuario registrado.</td>
+            </tr>
+            <tr>
+              <td class="mono">apellido</td>
+              <td class="mono">VARCHAR(50)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Apellidos del usuario registrado.</td>
+            </tr>
+            <tr>
+              <td class="mono">documento</td>
+              <td class="mono">VARCHAR(20)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Número único de identificación legal del usuario.</td>
+            </tr>
+            <tr>
+              <td class="mono">correo</td>
+              <td class="mono">VARCHAR(100)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Correo electrónico único empleado como credencial de acceso.</td>
+            </tr>
+            <tr>
+              <td class="mono">password_hash</td>
+              <td class="mono">VARCHAR(255)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Campo para el hash del futuro backend. No se guardan contraseñas de acceso válidas ni se aplica hash mediante un disparador.</td>
+            </tr>
+            <tr>
+              <td class="mono">telefono</td>
+              <td class="mono">VARCHAR(20)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Número de teléfono de contacto del usuario.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_rol</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Rol que define el perfil de acceso.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_estado_cuenta</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Estado_cuenta que indica si la cuenta está activa o inactiva.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_tipo_documento</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Tipo_Documento que identifica el tipo de documento.</td>
+            </tr>
+            <tr>
+              <td class="mono">fecha_registro</td>
+              <td class="mono">DATETIME</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono">CURRENT_TIMESTAMP</td>
+              <td>Fecha y hora automática de creación del registro.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (3)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_Usuario_Rol</td>
+              <td class="mono">id_rol</td>
+              <td class="mono">Rol</td>
+              <td class="mono">id_rol</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Usuario_Estado_cuenta</td>
+              <td class="mono">id_estado_cuenta</td>
+              <td class="mono">Estado_cuenta</td>
+              <td class="mono">id_estado_cuenta</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Usuario_Tipo_Documento</td>
+              <td class="mono">id_tipo_documento</td>
+              <td class="mono">Tipo_Documento</td>
+              <td class="mono">id_tipo_documento</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 19. Vehiculo -->
+    <div class="table-block" id="tbl-Vehiculo">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Vehiculo</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 1</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Inventario de vehículos de carga de la empresa con su capacidad volumétrica, tipo y estado operativo.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_vehiculo</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del vehículo en la flota.</td>
+            </tr>
+            <tr>
+              <td class="mono">placa</td>
+              <td class="mono">VARCHAR(10)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Placa única de identificación vehicular.</td>
+            </tr>
+            <tr>
+              <td class="mono">marca</td>
+              <td class="mono">VARCHAR(50)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Marca fabricante del vehículo.</td>
+            </tr>
+            <tr>
+              <td class="mono">modelo</td>
+              <td class="mono">VARCHAR(50)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Línea o modelo comercial del vehículo.</td>
+            </tr>
+            <tr>
+              <td class="mono">capacidad_m3</td>
+              <td class="mono">DECIMAL(5,2)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Capacidad máxima de carga en metros cúbicos (m³).</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_tipo_vehiculo</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Tipo_vehiculo que clasifica el vehículo.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_estado_vehiculo</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Estado_Vehiculo (activo, en servicio, reparación).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (2)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_Vehiculo_Tipo_vehiculo</td>
+              <td class="mono">id_tipo_vehiculo</td>
+              <td class="mono">Tipo_vehiculo</td>
+              <td class="mono">id_tipo_vehiculo</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Vehiculo_Estado_Vehiculo</td>
+              <td class="mono">id_estado_vehiculo</td>
+              <td class="mono">Estado_Vehiculo</td>
+              <td class="mono">id_estado_vehiculo</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 20. Ubicacion -->
+    <div class="table-block" id="tbl-Ubicacion">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Ubicacion</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Direcciones físicas normalizadas empleadas como origen, destino o paradas intermedias de los servicios.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_ubicacion</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único de la ubicación.</td>
+            </tr>
+            <tr>
+              <td class="mono">direccion</td>
+              <td class="mono">VARCHAR(100)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Dirección física principal del punto logístico.</td>
+            </tr>
+            <tr>
+              <td class="mono">piso_apto</td>
+              <td class="mono">VARCHAR(20)</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono">NULL</td>
+              <td>Información complementaria opcional de piso, apartamento u oficina.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_ciudad</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Ciudad para ubicar geográficamente la dirección.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_tipo_propiedad</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Tipo_Propiedad (casa, apartamento u oficina).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (2)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_Ubicacion_Ciudad</td>
+              <td class="mono">id_ciudad</td>
+              <td class="mono">Ciudad</td>
+              <td class="mono">id_ciudad</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Ubicacion_Tipo_Propiedad</td>
+              <td class="mono">id_tipo_propiedad</td>
+              <td class="mono">Tipo_Propiedad</td>
+              <td class="mono">id_tipo_propiedad</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 21. Solicitud -->
+    <div class="table-block" id="tbl-Solicitud">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Solicitud</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Entidad central de órdenes de servicio de mudanza o transporte solicitadas por los usuarios.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_solicitud</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único de la solicitud de mudanza.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_usuario</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Usuario que solicita el servicio.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_ubicacion_origen</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Ubicacion de salida de la mudanza o carga.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_ubicacion_destino</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Ubicacion de llegada final de la carga.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_estado_servicio</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Estado_Servicio (registrado, programado, etc.).</td>
+            </tr>
+            <tr>
+              <td class="mono">volumen_m3</td>
+              <td class="mono">DECIMAL(5,2)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Volumen total estimado de la carga en m³.</td>
+            </tr>
+            <tr>
+              <td class="mono">fecha_deseada</td>
+              <td class="mono">DATE</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Fecha solicitada para realizar el transporte.</td>
+            </tr>
+            <tr>
+              <td class="mono">observaciones</td>
+              <td class="mono">VARCHAR(255)</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono">NULL</td>
+              <td>Indicaciones adicionales del cliente sobre la mudanza.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (4)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_Solicitud_Usuario</td>
+              <td class="mono">id_usuario</td>
+              <td class="mono">Usuario</td>
+              <td class="mono">id_usuario</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Solicitud_Ubicacion_origen</td>
+              <td class="mono">id_ubicacion_origen</td>
+              <td class="mono">Ubicacion</td>
+              <td class="mono">id_ubicacion</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Solicitud_Ubicacion_destino</td>
+              <td class="mono">id_ubicacion_destino</td>
+              <td class="mono">Ubicacion</td>
+              <td class="mono">id_ubicacion</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Solicitud_Estado_Servicio</td>
+              <td class="mono">id_estado_servicio</td>
+              <td class="mono">Estado_Servicio</td>
+              <td class="mono">id_estado_servicio</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 22. Inventario_objeto -->
+    <div class="table-block" id="tbl-Inventario_objeto">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Inventario_objeto</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Listado detallado de los bienes, muebles y electrodomésticos incluidos dentro de una solicitud.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_objeto</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del ítem inventariado.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_solicitud</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Solicitud a la que pertenece el objeto.</td>
+            </tr>
+            <tr>
+              <td class="mono">nombre_objeto</td>
+              <td class="mono">VARCHAR(50)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Nombre del artículo a transportar.</td>
+            </tr>
+            <tr>
+              <td class="mono">cantidad</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Número de unidades de este artículo.</td>
+            </tr>
+            <tr>
+              <td class="mono">descripcion</td>
+              <td class="mono">VARCHAR(100)</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono">NULL</td>
+              <td>Características físicas opcionales del objeto.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_categoria_objeto</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Categoria_Objeto que clasifica el artículo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (2)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_Inventario_objeto_Solicitud</td>
+              <td class="mono">id_solicitud</td>
+              <td class="mono">Solicitud</td>
+              <td class="mono">id_solicitud</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Inventario_objeto_Categoria</td>
+              <td class="mono">id_categoria_objeto</td>
+              <td class="mono">Categoria_Objeto</td>
+              <td class="mono">id_categoria_objeto</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 23. asignacion_vehiculo -->
+    <div class="table-block" id="tbl-asignacion_vehiculo">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">asignacion_vehiculo</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Vincula una solicitud de servicio con el vehículo de la flota asignado para realizar el viaje.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_asignacion</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único de la asignación vehicular.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_solicitud</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Solicitud atendida.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_vehiculo</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea a Vehiculo. Junto con id_solicitud evita repetir la misma asignación.</td>
+            </tr>
+            <tr>
+              <td class="mono">fecha_asignacion</td>
+              <td class="mono">DATETIME</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono">NULL</td>
+              <td>Fecha y hora en que se asigna el camión al viaje.</td>
+            </tr>
+            <tr>
+              <td class="mono">observaciones_asignacion</td>
+              <td class="mono">VARCHAR(200)</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono">NULL</td>
+              <td>Observaciones operativas del despacho vehicular.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (2)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_asignacion_vehiculo_Solicitud</td>
+              <td class="mono">id_solicitud</td>
+              <td class="mono">Solicitud</td>
+              <td class="mono">id_solicitud</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_asignacion_vehiculo_Vehiculo</td>
+              <td class="mono">id_vehiculo</td>
+              <td class="mono">Vehiculo</td>
+              <td class="mono">id_vehiculo</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 24. Parada -->
+    <div class="table-block" id="tbl-Parada">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Parada</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Registra puntos intermedios ordenados de carga o entrega parcial dentro de una solicitud.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_parada</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único de la parada intermedia.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_solicitud</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Solicitud donde se realiza la parada.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_ubicacion</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Ubicacion exacta de la escala.</td>
+            </tr>
+            <tr>
+              <td class="mono">numero_orden</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Orden positivo y único dentro de cada solicitud.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_tipo_parada</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Tipo_Parada (entrega o carga parcial).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (3)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_Parada_Solicitud</td>
+              <td class="mono">id_solicitud</td>
+              <td class="mono">Solicitud</td>
+              <td class="mono">id_solicitud</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Parada_Ubicacion</td>
+              <td class="mono">id_ubicacion</td>
+              <td class="mono">Ubicacion</td>
+              <td class="mono">id_ubicacion</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Parada_Tipo_Parada</td>
+              <td class="mono">id_tipo_parada</td>
+              <td class="mono">Tipo_Parada</td>
+              <td class="mono">id_tipo_parada</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 25. Pago -->
+    <div class="table-block" id="tbl-Pago">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Pago</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 2</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Registra el monto total, método de pago y estado de cobro asociados a una solicitud de servicio.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_pago</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único de la transacción de pago.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_solicitud</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Solicitud a la cual corresponde el cobro.</td>
+            </tr>
+            <tr>
+              <td class="mono">monto_total</td>
+              <td class="mono">DECIMAL(10,2)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Valor monetario total facturado por el servicio.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_metodo_pago</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Metodo_Pago (efectivo, transferencia, tarjeta).</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_estado_pago</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Estado_Pago (pendiente, pagado, rechazado).</td>
+            </tr>
+            <tr>
+              <td class="mono">fecha_pago</td>
+              <td class="mono">DATETIME</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono">NULL</td>
+              <td>Fecha y hora de confirmación del pago.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (3)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_Pago_Solicitud</td>
+              <td class="mono">id_solicitud</td>
+              <td class="mono">Solicitud</td>
+              <td class="mono">id_solicitud</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Pago_Metodo_Pago</td>
+              <td class="mono">id_metodo_pago</td>
+              <td class="mono">Metodo_Pago</td>
+              <td class="mono">id_metodo_pago</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Pago_Estado_Pago</td>
+              <td class="mono">id_estado_pago</td>
+              <td class="mono">Estado_Pago</td>
+              <td class="mono">id_estado_pago</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 26. Conductor -->
+    <div class="table-block" id="tbl-Conductor">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Conductor</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 3</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Perfil operativo de conductores vinculados a Usuario con su licencia, categoría y años de experiencia.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_conductor</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del conductor.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_usuario</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea única a Usuario: cada usuario puede tener como máximo un perfil de conductor.</td>
+            </tr>
+            <tr>
+              <td class="mono">licencia_conduccion</td>
+              <td class="mono">VARCHAR(20)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Número único de licencia de conducción vigente.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_categoria_licencia</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Categoria_Licencia (B1, C1, C2, C3).</td>
+            </tr>
+            <tr>
+              <td class="mono">anos_experiencia</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Años de experiencia acreditada en conducción.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (2)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_Conductor_Usuario</td>
+              <td class="mono">id_usuario</td>
+              <td class="mono">Usuario</td>
+              <td class="mono">id_usuario</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Conductor_Categoria_Licencia</td>
+              <td class="mono">id_categoria_licencia</td>
+              <td class="mono">Categoria_Licencia</td>
+              <td class="mono">id_categoria_licencia</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 27. Asignacion_conductor -->
+    <div class="table-block" id="tbl-Asignacion_conductor">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Asignacion_conductor</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 3</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Asigna conductores y auxiliares a un vehículo programado definiendo su rol específico en el viaje.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_asignacion_conductor</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único de la asignación del tripulante.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_conductor</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea a Conductor. Un conductor no se repite en la misma asignación.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_asignacion</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia asignacion_vehiculo que identifica el camión y servicio.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_rol_conductor_viaje</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Rol_Conductor_Viaje (Principal, Auxiliar, Copiloto).</td>
+            </tr>
+            <tr>
+              <td class="mono">fecha_asignacion</td>
+              <td class="mono">DATETIME</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono">CURRENT_TIMESTAMP</td>
+              <td>Marca de tiempo automática de la asignación del conductor.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (3)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_Asignacion_conductor_Conductor</td>
+              <td class="mono">id_conductor</td>
+              <td class="mono">Conductor</td>
+              <td class="mono">id_conductor</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Asignacion_conductor_asignacion</td>
+              <td class="mono">id_asignacion</td>
+              <td class="mono">asignacion_vehiculo</td>
+              <td class="mono">id_asignacion</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Asignacion_conductor_Rol</td>
+              <td class="mono">id_rol_conductor_viaje</td>
+              <td class="mono">Rol_Conductor_Viaje</td>
+              <td class="mono">id_rol_conductor_viaje</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 28. novedad_incidencia -->
+    <div class="table-block" id="tbl-novedad_incidencia">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">novedad_incidencia</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 3</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Bitácora de novedades, retrasos o incidentes reportados por los conductores durante la ejecución de un viaje.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_novedad</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del reporte de novedad.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_solicitud</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Solicitud donde ocurrió el inconveniente.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_conductor</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Conductor que reporta la incidencia.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_tipo_novedad</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Tipo_Novedad que clasifica el evento en ruta.</td>
+            </tr>
+            <tr>
+              <td class="mono">descripcion</td>
+              <td class="mono">VARCHAR(255)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Detalle descriptivo del incidente presentado.</td>
+            </tr>
+            <tr>
+              <td class="mono">fecha_registro</td>
+              <td class="mono">DATETIME</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono">CURRENT_TIMESTAMP</td>
+              <td>Fecha y hora automática del reporte de novedad.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (3)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_novedad_incidencia_Solicitud</td>
+              <td class="mono">id_solicitud</td>
+              <td class="mono">Solicitud</td>
+              <td class="mono">id_solicitud</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_novedad_incidencia_Conductor</td>
+              <td class="mono">id_conductor</td>
+              <td class="mono">Conductor</td>
+              <td class="mono">id_conductor</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_novedad_incidencia_Tipo</td>
+              <td class="mono">id_tipo_novedad</td>
+              <td class="mono">Tipo_Novedad</td>
+              <td class="mono">id_tipo_novedad</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 29. Mantenimiento -->
+    <div class="table-block" id="tbl-Mantenimiento">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Mantenimiento</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 4</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Historial técnico y de costos de revisiones preventivas o correctivas aplicadas a los vehículos de la flota.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_mantenimiento</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del registro de mantenimiento.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_vehiculo</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Vehiculo intervenido en taller.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_tipo_mantenimiento</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Tipo_Mantenimiento (Preventivo o Correctivo).</td>
+            </tr>
+            <tr>
+              <td class="mono">costo</td>
+              <td class="mono">DECIMAL(10,2)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Costo mayor que cero. CHECK rechaza costos inválidos al insertar y al actualizar.</td>
+            </tr>
+            <tr>
+              <td class="mono">fecha_mantenimiento</td>
+              <td class="mono">DATE</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Fecha de ejecución del mantenimiento en taller.</td>
+            </tr>
+            <tr>
+              <td class="mono">observaciones</td>
+              <td class="mono">VARCHAR(255)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Detalle técnico de los trabajos realizados al vehículo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (2)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_Mantenimiento_Vehiculo</td>
+              <td class="mono">id_vehiculo</td>
+              <td class="mono">Vehiculo</td>
+              <td class="mono">id_vehiculo</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Mantenimiento_Tipo</td>
+              <td class="mono">id_tipo_mantenimiento</td>
+              <td class="mono">Tipo_Mantenimiento</td>
+              <td class="mono">id_tipo_mantenimiento</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 30. Gasto_viaje -->
+    <div class="table-block" id="tbl-Gasto_viaje">
+      <div class="table-heading">
+        <h3>Table: <span class="mono">Gasto_viaje</span></h3>
+        <div><span class="table-tag">Entidad Principal · Módulo 4</span> <a href="#top" class="back-top">[Subir]</a></div>
+      </div>
+      <p class="table-desc">Registra los costos operativos directos (peajes, combustible, viáticos) asociados a una solicitud de viaje.</p>
+      <div class="table-responsive">
+        <table class="dbdoc-table">
+          <thead>
+            <tr>
+              <th>Column Name</th>
+              <th>Data Type</th>
+              <th class="center">PK</th>
+              <th class="center">NN</th>
+              <th class="center">UQ</th>
+              <th class="center">AI</th>
+              <th>Default</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="pk-col">id_gasto</td>
+              <td class="mono">INT</td>
+              <td class="center check">✓</td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="mono">AUTO_INCREMENT</td>
+              <td>Identificador único del gasto operativo.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_solicitud</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Solicitud a la cual pertenece el gasto.</td>
+            </tr>
+            <tr>
+              <td class="fk-col">id_tipo_gasto</td>
+              <td class="mono">INT</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Llave foránea hacia Tipo_Gasto (peaje, combustible, viáticos).</td>
+            </tr>
+            <tr>
+              <td class="mono">monto</td>
+              <td class="mono">DECIMAL(10,2)</td>
+              <td class="center"></td>
+              <td class="center check">✓</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono"></td>
+              <td>Valor monetario del gasto reportado en ruta.</td>
+            </tr>
+            <tr>
+              <td class="mono">fecha_gasto</td>
+              <td class="mono">DATETIME</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono">CURRENT_TIMESTAMP</td>
+              <td>Fecha y hora automática en que se registra el gasto.</td>
+            </tr>
+            <tr>
+              <td class="mono">descripcion</td>
+              <td class="mono">VARCHAR(255)</td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="center"></td>
+              <td class="mono">NULL</td>
+              <td>Observación opcional del peaje o estación de tanqueo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fk-subheading">Foreign Keys (2)</div>
+      <div class="table-responsive">
+        <table class="dbdoc-table fk-table">
+          <thead>
+            <tr>
+              <th>Key Name</th>
+              <th>Column</th>
+              <th>Referenced Table</th>
+              <th>Referenced Column</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">fk_Gasto_viaje_Solicitud</td>
+              <td class="mono">id_solicitud</td>
+              <td class="mono">Solicitud</td>
+              <td class="mono">id_solicitud</td>
+            </tr>
+            <tr>
+              <td class="mono">fk_Gasto_viaje_Tipo_Gasto</td>
+              <td class="mono">id_tipo_gasto</td>
+              <td class="mono">Tipo_Gasto</td>
+              <td class="mono">id_tipo_gasto</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         4. VISTAS DEL SISTEMA (VIEWS - 4)
+         ===================================================================== -->
+    <h2 class="section-title" id="sec-vistas">Vistas del Sistema (Views - 4)</h2>
+    <div class="table-responsive">
+      <table class="dbdoc-table">
+        <thead>
+          <tr>
+            <th>View Name</th>
+            <th>Columns Returned</th>
+            <th>Source Tables</th>
+            <th>Purpose / Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="pk-col">vista_solicitudes_resumen</td>
+            <td class="mono">id_solicitud, id_usuario, cliente, origen, ciudad_origen, destino, ciudad_destino, estado_servicio, monto_total</td>
+            <td class="mono">Solicitud, Usuario, Ubicacion, Ciudad, Estado_Servicio, Pago, Estado_Pago</td>
+            <td>Una fila por solicitud. El monto total suma solo pagos con estado Pagado y vale cero si no hay ninguno.</td>
+          </tr>
+          <tr>
+            <td class="pk-col">informacion_contacto_conductor</td>
+            <td class="mono">id_conductor, conductor, documento, telefono, licencia, categoria, experiencia</td>
+            <td class="mono">conductor, usuario, categoria_licencia</td>
+            <td>Lista los conductores registrados con su documento, teléfono, número de licencia, categoría y años de experiencia.</td>
+          </tr>
+          <tr>
+            <td class="pk-col">consolidado_gastos_taller_viaje</td>
+            <td class="mono">origen_gasto, referencia, detalle gasto, valor total, fecha mantenimiento</td>
+            <td class="mono">mantenimiento, vehiculo, tipo_mantenimiento, Gasto_viaje, Tipo_Gasto</td>
+            <td>Unifica mediante <span class="mono">UNION ALL</span> los costos de mantenimiento en taller y los gastos operativos de viaje en un solo reporte.</td>
+          </tr>
+          <tr>
+            <td class="pk-col">vista_vehiculos_disponibles</td>
+            <td class="mono">id_vehiculo, placa, marca, modelo, m3, tipo_vehiculo, estado_vehiculo</td>
+            <td class="mono">vehiculo, tipo_vehiculo, estado_vehiculo</td>
+            <td>Filtra la flota vehicular cuyo estado operativo es igual a <span class="mono">'disponible'</span> para agilizar la asignación de servicios.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- =====================================================================
+         5. RUTINAS ALMACENADAS (STORED PROCEDURES & FUNCTIONS - 5)
+         ===================================================================== -->
+    <h2 class="section-title" id="sec-rutinas">Rutinas Almacenadas (Stored Procedures &amp; Functions - 5)</h2>
+    <div class="table-responsive">
+      <table class="dbdoc-table">
+        <thead>
+          <tr>
+            <th>Routine Name</th>
+            <th>Type</th>
+            <th>Parameters &amp; Return</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="pk-col">sp_consultar_solicitudes_cliente</td>
+            <td class="mono">PROCEDURE</td>
+            <td class="mono">IN p_id_usuario INT</td>
+            <td>Consulta todas las solicitudes de mudanza de un cliente específico filtrando por su ID en <span class="mono">vista_solicitudes_resumen</span>.</td>
+          </tr>
+          <tr>
+            <td class="pk-col">sp_consultar_mantenimientos_vehiculo</td>
+            <td class="mono">PROCEDURE</td>
+            <td class="mono">IN p_placa VARCHAR(20)</td>
+            <td>Consulta el historial de mantenimientos preventivos y correctivos de un vehículo según su número de placa.</td>
+          </tr>
+          <tr>
+            <td class="pk-col">sp_actualizar_estado_vehiculo</td>
+            <td class="mono">PROCEDURE</td>
+            <td class="mono">IN p_id_vehiculo INT, IN p_id_estado_vehiculo INT</td>
+            <td>Actualiza el estado operativo (<span class="mono">id_estado_vehiculo</span>) de un vehículo específico en la tabla <span class="mono">vehiculo</span>.</td>
+          </tr>
+          <tr>
+            <td class="pk-col">sp_registrar_mantenimiento_vehiculo</td>
+            <td class="mono">PROCEDURE</td>
+            <td class="mono">IN p_id_vehiculo INT, IN p_id_tipo_mantenimiento INT, IN p_costo DECIMAL(10,2), IN p_fecha_mantenimiento DATE, IN p_observaciones VARCHAR(255)</td>
+            <td>Registra el mantenimiento con observación obligatoria y costo mayor que cero.</td>
+          </tr>
+          <tr>
+            <td class="pk-col">fn_calcular_iva</td>
+            <td class="mono">FUNCTION</td>
+            <td class="mono">p_costo DECIMAL(10,2) → RETURNS DECIMAL(10,2)</td>
+            <td>Calcula un IVA de ejemplo del 19 % sobre el costo recibido. Con la misma entrada devuelve el mismo resultado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title" id="sec-reglas">Validaciones y claves únicas</h2>
+    <div class="table-responsive">
+      <table class="dbdoc-table">
+        <thead>
+          <tr><th>Regla</th><th>Tabla</th><th>Qué comprueba</th></tr>
+        </thead>
+        <tbody><tr><td>CHECK</td><td>Vehiculo y Solicitud</td><td>Capacidad y volumen mayores que cero.</td></tr><tr><td>CHECK</td><td>Inventario_objeto y Parada</td><td>Cantidad y número de orden mayores que cero.</td></tr><tr><td>CHECK</td><td>Pago, Mantenimiento y Gasto_viaje</td><td>Montos y costos mayores que cero.</td></tr><tr><td>CHECK</td><td>Conductor</td><td>Años de experiencia mayores o iguales a cero.</td></tr><tr><td>UNIQUE</td><td>Conductor</td><td>Un perfil como máximo por usuario.</td></tr><tr><td>UNIQUE</td><td>Parada</td><td>El orden no se repite dentro de una solicitud.</td></tr><tr><td>UNIQUE</td><td>asignacion_vehiculo</td><td>No se repite el vehículo en la misma solicitud.</td></tr><tr><td>UNIQUE</td><td>Asignacion_conductor</td><td>No se repite el mismo conductor dentro de una asignación.</td></tr></tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title" id="sec-seguridad">Permisos de práctica y autenticación</h2>
+    <p>El script no crea cuentas ni incluye contraseñas fijas. El administrador de MySQL asigna los permisos. Por ejemplo, el perfil de taller consulta vehículos y registra mantenimientos. La autenticación de la aplicación queda pendiente del backend.</p><div class="report-footer"><span>Diccionario actualizado a partir del SQL de Logisty Cargo System</span><span>30 tablas | 115 columnas | 33 llaves foráneas | 4 vistas | 5 rutinas | 0 triggers</span></div>
+
+  </div>
+
+  <script>
+    // Imprimir o guardar como PDF nativo del navegador
+    document.getElementById('btn-print-pdf').addEventListener('click', function () {
+      window.print();
+    });
+
+    // Descargar documento HTML limpio y autocontenido (sin la barra superior de utilidades)
+    document.getElementById('btn-download-html').addEventListener('click', function () {
+      const clonedDoc = document.documentElement.cloneNode(true);
+      const utilBar = clonedDoc.querySelector('#utility-bar');
+      if (utilBar) utilBar.remove();
+      const scripts = clonedDoc.querySelectorAll('script');
+      scripts.forEach(function (s) { s.remove(); });
+
+      const cleanHtml = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+      const blob = new Blob([cleanHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Diccionario_Datos_Logisty_Cargo_System.html';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
