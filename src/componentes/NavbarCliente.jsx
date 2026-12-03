@@ -13,7 +13,7 @@ export default function NavbarCliente({ page, setPage, userName, cerrarSesion })
     <div className="topbar-h shell-bloque-30">
       <div className="shell-bloque-31">
         <div className="shell-bloque-32">
-          <img alt="Logo" className="shell-imagen-16" src="/imagenes/LOGO.jpg" />
+          <img alt="Logo" className="shell-imagen-16" src="/imagenes/LOGO.png" />
         </div>
         <div>
           <p className="shell-texto-17">Logisty Cargo</p>
