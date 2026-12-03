@@ -10,7 +10,15 @@ const PUNTOS_INSPECCION = [
   { clave: 'combustible', texto: 'Nivel de combustible superior al 50%' }
 ];
 
-export default function MiVehiculo({ setPage, usuarioActual, mostrarToast }) {
+export default function MiVehiculo({
+  setPage,
+  usuarioActual,
+  servicioActivo = null,
+  vehiculoActivo = null,
+  mostrarToast
+}) {
+  // Estado real del vehículo según la flota que administra la oficina
+  const enMantenimiento = vehiculoActivo && vehiculoActivo.estado === 'Mantenimiento';
   const [chequeos, setChequeos] = useState({
     frenos: true,
     luces: true,
@@ -52,12 +60,15 @@ export default function MiVehiculo({ setPage, usuarioActual, mostrarToast }) {
           <div>
             <p className="cond-codigo-servicio">
               Placa {usuarioActual?.placa || 'ABC-123'} · Flota Logisty Cargo
+              {servicioActivo ? ` · Servicio ${servicioActivo.codigo}` : ''}
             </p>
             <h1 className="cond-titulo-vista">Mi vehículo e inspección diaria</h1>
           </div>
         </div>
 
-        <span className="badge badge-verde">Vehículo operativo</span>
+        <span className={`badge ${enMantenimiento ? 'badge-rojo' : 'badge-verde'}`}>
+          {enMantenimiento ? 'En mantenimiento' : 'Vehículo operativo'}
+        </span>
       </div>
 
       <div className="mv-grid">

@@ -11,12 +11,15 @@ const ETAPAS_CLIENTE = [
 export default function PanelCliente({
   usuarioActual,
   setPage,
-  etapaActual = 1,
+  servicioActivo = null,
+  etapaActual = 0,
   novedades = [],
   serviciosCliente = [],
   facturas = []
 }) {
-  const ultimaNovedad = novedades.length > 0 ? novedades[0] : null;
+  // Última novedad reportada por el conductor para el servicio de este cliente
+  const ultimaNovedad =
+    novedades.find((n) => servicioActivo && n.servicio === servicioActivo.codigo) || null;
   const facturasPendientes = facturas.filter((f) => f.estado === 'Pendiente').length;
 
   return (
@@ -26,26 +29,36 @@ export default function PanelCliente({
         <section className="card pcl-tarjeta-activa">
           <div className="pcl-encabezado">
             <div>
-              <p className="cli-codigo-servicio">Servicio activo · SRV-2026-00852</p>
-              <h1 className="pcl-titulo-servicio">Mudanza Residencial — Bogotá</h1>
+              <p className="cli-codigo-servicio">
+                {servicioActivo ? `Servicio ${servicioActivo.estado === 'Completado' ? 'finalizado' : 'activo'} · ${servicioActivo.codigo}` : 'Sin servicios activos'}
+              </p>
+              <h1 className="pcl-titulo-servicio">
+                {servicioActivo ? servicioActivo.titulo : 'Aún no tienes mudanzas agendadas'}
+              </h1>
             </div>
             <span className={`badge ${etapaActual === 3 ? 'badge-verde' : 'badge-terra'}`}>
-              {ETAPAS_CLIENTE[etapaActual]}
+              {servicioActivo && servicioActivo.estado === 'Pendiente'
+                ? 'Pendiente de asignación'
+                : ETAPAS_CLIENTE[etapaActual]}
             </span>
           </div>
 
           <div className="pcl-datos-conductor">
             <div>
               <span className="pcl-etiqueta-suave">Conductor asignado: </span>
-              <strong>Javier Morales</strong>
+              <strong>{servicioActivo ? servicioActivo.conductorNombre : 'Por asignar'}</strong>
             </div>
             <div>
               <span className="pcl-etiqueta-suave">Vehículo: </span>
-              <strong>Chevrolet NPR · XYZ-789</strong>
+              <strong>
+                {servicioActivo && servicioActivo.vehiculoPlaca
+                  ? `${servicioActivo.vehiculo} · ${servicioActivo.vehiculoPlaca}`
+                  : 'Por asignar'}
+              </strong>
             </div>
             <div>
               <span className="pcl-etiqueta-suave">Titular: </span>
-              <strong>{usuarioActual?.nombre || 'Ana García'}</strong>
+              <strong>{usuarioActual?.nombre || 'Cliente'}</strong>
             </div>
           </div>
 
@@ -53,16 +66,16 @@ export default function PanelCliente({
             <div className="pcl-punto-fila">
               <div className="pcl-circulo">A</div>
               <div>
-                <p className="pcl-punto-tipo">Punto de recogida · Chapinero</p>
-                <p className="pcl-punto-direccion">Cra 15 # 93-40, Apto 402</p>
+                <p className="pcl-punto-tipo">Punto de recogida</p>
+                <p className="pcl-punto-direccion">{servicioActivo ? servicioActivo.origen : '—'}</p>
               </div>
             </div>
 
             <div className="pcl-punto-fila">
               <div className="pcl-circulo destino">B</div>
               <div>
-                <p className="pcl-punto-tipo">Punto de entrega · Suba</p>
-                <p className="pcl-punto-direccion">Calle 127 # 45-12, Torre 3 Apto 801</p>
+                <p className="pcl-punto-tipo">Punto de entrega</p>
+                <p className="pcl-punto-direccion">{servicioActivo ? servicioActivo.destino : '—'}</p>
               </div>
             </div>
           </div>
@@ -107,7 +120,7 @@ export default function PanelCliente({
               className="btn btn-secundario"
             >
               <span className="material-symbols-outlined">receipt_long</span>
-              Ver mis servicios ({serviciosCliente.length || 3})
+              Ver mis servicios ({serviciosCliente.length})
             </button>
           </div>
         </section>

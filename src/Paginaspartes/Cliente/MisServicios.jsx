@@ -2,37 +2,6 @@ import { useState } from 'react';
 import './cliente_comun.css';
 import './mis_servicios.css';
 
-const SERVICIOS_HISTORICOS = [
-  {
-    codigo: 'SRV-2026-00815',
-    titulo: 'Transporte de Carga Puntual — Bogotá D.C.',
-    fecha: '2026-10-28',
-    franja: 'Tarde (01:00 PM - 05:00 PM)',
-    origen: 'Av. El Dorado # 68C-61 (Bogotá D.C.)',
-    destino: 'Cra 7 # 116-50 (Bogotá D.C.)',
-    vehiculo: 'Furgón NHR (2.5 Ton)',
-    articulosCount: 6,
-    valor: 195000,
-    estado: 'Completado',
-    conductor: 'Carlos Méndez',
-    placa: 'KLM-456'
-  },
-  {
-    codigo: 'SRV-2026-00762',
-    titulo: 'Mudanza Residencial — Chía / Sabana',
-    fecha: '2026-09-14',
-    franja: 'Mañana (07:00 AM - 11:00 AM)',
-    origen: 'Calle 80 # 102-15 (Bogotá D.C.)',
-    destino: 'Conjunto Robledal Casa 14 (Chía)',
-    vehiculo: 'Camión NPR (3.5 Ton)',
-    articulosCount: 18,
-    valor: 340000,
-    estado: 'Completado',
-    conductor: 'Javier Morales',
-    placa: 'XYZ-789'
-  }
-];
-
 const formatearCOP = (valor) => {
   return new Intl.NumberFormat('es-CO', {
     style: 'currency',
@@ -45,7 +14,6 @@ export default function MisServicios({
   setPage,
   usuarioActual,
   serviciosCliente = [],
-  etapaActual = 1,
   mostrarToast
 }) {
   const [filtroEstado, setFiltroEstado] = useState('Todos');
@@ -54,27 +22,8 @@ export default function MisServicios({
     'SRV-2026-00762': 5
   });
 
-  // Servicio principal en operación sincronizado con la etapa del conductor
-  const servicioEnCurso = {
-    codigo: 'SRV-2026-00852',
-    titulo: 'Mudanza Residencial — Bogotá D.C.',
-    fecha: '2026-11-20',
-    franja: 'Mañana (07:00 AM - 11:00 AM)',
-    origen: 'Cra 15 # 93-40, Apto 402 (Chapinero)',
-    destino: 'Calle 127 # 45-12, Torre 3 (Suba)',
-    vehiculo: 'Camión NPR (3.5 Ton)',
-    articulosCount: 5,
-    valor: 335000,
-    estado: etapaActual === 3 ? 'Completado' : 'En curso',
-    conductor: 'Javier Morales',
-    placa: 'XYZ-789'
-  };
-
-  const todosLosServicios = [
-    ...serviciosCliente,
-    servicioEnCurso,
-    ...SERVICIOS_HISTORICOS
-  ];
+  // Los servicios son los reales guardados en lc_servicios (ya filtrados por cliente en App.jsx)
+  const todosLosServicios = serviciosCliente;
 
   const serviciosFiltrados =
     filtroEstado === 'Todos'
@@ -90,13 +39,13 @@ export default function MisServicios({
   };
 
   const obtenerBadgeEstado = (estado) => {
-    if (estado === 'En curso') return 'badge-terra';
-    if (estado === 'Programado') return 'badge-ocre';
+    if (estado === 'Asignado') return 'badge-terra';
+    if (estado === 'Pendiente') return 'badge-ocre';
     return 'badge-verde';
   };
 
   const obtenerClaseBorde = (estado) => {
-    if (estado === 'En curso') return 'en-curso';
+    if (estado === 'Asignado') return 'en-curso';
     if (estado === 'Completado') return 'completado';
     return '';
   };
@@ -115,7 +64,7 @@ export default function MisServicios({
           </button>
           <div>
             <p className="cli-codigo-servicio">
-              Cliente {usuarioActual?.nombre || 'Ana García'} · {todosLosServicios.length} órdenes
+              Cliente {usuarioActual?.nombre || 'Cliente'} · {todosLosServicios.length} órdenes
             </p>
             <h1 className="cli-titulo-vista">Mis servicios y mudanzas</h1>
           </div>
@@ -133,7 +82,7 @@ export default function MisServicios({
 
       <div className="ms-barra-controles">
         <div className="ms-filtros">
-          {['Todos', 'En curso', 'Programado', 'Completado'].map((estado) => (
+          {['Todos', 'Pendiente', 'Asignado', 'Completado'].map((estado) => (
             <button
               key={estado}
               type="button"
@@ -197,7 +146,8 @@ export default function MisServicios({
                   <div>
                     <p className="ms-meta-etiqueta">Conductor / Placa</p>
                     <p className="ms-meta-valor">
-                      {srv.conductor} ({srv.placa})
+                      {srv.conductorNombre}
+                    {srv.vehiculoPlaca ? ` (${srv.vehiculoPlaca})` : ''}
                     </p>
                   </div>
                   <div>
@@ -211,10 +161,10 @@ export default function MisServicios({
                 </div>
 
                 <div className="ms-card-footer">
-                  {srv.estado === 'En curso' && (
+                  {srv.estado === 'Asignado' && (
                     <>
                       <span className="cli-caja-info">
-                        Unidad en operación activa hacia el destino
+                        Unidad asignada y en operación hacia el destino
                       </span>
                       <button
                         type="button"
@@ -227,10 +177,10 @@ export default function MisServicios({
                     </>
                   )}
 
-                  {srv.estado === 'Programado' && (
+                  {srv.estado === 'Pendiente' && (
                     <>
                       <span className="cli-caja-info">
-                        Orden confirmada · Asignación de flota 24 h antes
+                        Orden recibida · Pendiente de asignación de flota
                       </span>
                       <button
                         type="button"

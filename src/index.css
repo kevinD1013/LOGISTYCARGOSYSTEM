@@ -109,6 +109,7 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined';
   font-weight: normal;

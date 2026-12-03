@@ -36,12 +36,14 @@ export default function Soporte({
   setTicketsSoporte,
   mostrarToast
 }) {
+  // Órdenes reales del cliente (llegan filtradas desde App.jsx)
   const ordenesDisponibles = [
-    'SRV-2026-00852 (En curso)',
     ...serviciosCliente.map((s) => `${s.codigo} (${s.estado})`),
-    'SRV-2026-00815 (Completado)',
     'Consulta general (Sin orden asociada)'
   ];
+
+  // Solo se muestran los tickets del cliente que inició sesión
+  const misTickets = ticketsSoporte.filter((t) => t.clienteCorreo === usuarioActual?.correo);
 
   const [ordenAsociada, setOrdenAsociada] = useState(ordenesDisponibles[0]);
   const [categoria, setCategoria] = useState(CATEGORIAS_SOPORTE[0]);
@@ -55,12 +57,13 @@ export default function Soporte({
 
     const nuevoTicket = {
       codigo: `TKT-2026-0${124 + ticketsSoporte.length}`,
-      cliente: usuarioActual?.nombre || 'Ana García',
-      orden: ordenAsociada.split(' ')[0],
+      cliente: usuarioActual?.nombre || 'Cliente',
+      clienteCorreo: usuarioActual?.correo || '',
+      orden: ordenAsociada.startsWith('SRV') ? ordenAsociada.split(' ')[0] : 'General',
       categoria,
       asunto: asunto.trim(),
       mensaje: mensaje.trim(),
-      fecha: '20/11/2026',
+      fecha: new Date().toLocaleDateString('es-CO'),
       estado: 'Abierto'
     };
 
@@ -91,7 +94,7 @@ export default function Soporte({
           </button>
           <div>
             <p className="cli-codigo-servicio">
-              Centro de atención · {usuarioActual?.nombre || 'Ana García'}
+              Centro de atención · {usuarioActual?.nombre || 'Cliente'}
             </p>
             <h1 className="cli-titulo-vista">Soporte y ayuda al cliente</h1>
           </div>
@@ -200,11 +203,11 @@ export default function Soporte({
           <div className="card sop-tarjeta-tickets">
             <div className="sop-tickets-header">
               <h2 className="sop-titulo-sin-margen">Mis tickets registrados</h2>
-              <span className="badge badge-ocre">{ticketsSoporte.length} caso(s)</span>
+              <span className="badge badge-ocre">{misTickets.length} caso(s)</span>
             </div>
 
             <div className="sop-lista-tickets">
-              {ticketsSoporte.map((ticket) => {
+              {misTickets.map((ticket) => {
                 const esResuelto = ticket.estado === 'Resuelto';
                 return (
                   <article

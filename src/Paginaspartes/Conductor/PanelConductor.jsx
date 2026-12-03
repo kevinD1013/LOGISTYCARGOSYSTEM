@@ -11,7 +11,8 @@ const ETAPAS_SERVICIO = [
 export default function PanelConductor({
   usuarioActual,
   setPage,
-  etapaActual = 2,
+  servicioActivo = null,
+  etapaActual = 0,
   inventario = [],
   novedades = [],
   fallasMecanicas = []
@@ -25,22 +26,26 @@ export default function PanelConductor({
         <section className="card pc-tarjeta-ruta">
           <div className="pc-ruta-encabezado">
             <div>
-              <p className="cond-codigo-servicio">Orden asignada · SRV-2026-00852</p>
-              <h1 className="pc-ruta-titulo">Mudanza Residencial — Bogotá</h1>
+              <p className="cond-codigo-servicio">
+                {servicioActivo ? `Orden asignada · ${servicioActivo.codigo}` : 'Sin orden asignada'}
+              </p>
+              <h1 className="pc-ruta-titulo">
+                {servicioActivo ? servicioActivo.titulo : 'Esperando asignación de la oficina'}
+              </h1>
             </div>
             <span className={`badge ${etapaActual === 3 ? 'badge-verde' : 'badge-terra'}`}>
-              {ETAPAS_SERVICIO[etapaActual]}
+              {servicioActivo ? ETAPAS_SERVICIO[etapaActual] : 'Disponible'}
             </span>
           </div>
 
           <div className="pc-datos-cliente">
             <div>
               <span className="pc-etiqueta-suave">Cliente: </span>
-              <strong>Ana García</strong>
+              <strong>{servicioActivo ? servicioActivo.clienteNombre : '—'}</strong>
             </div>
             <div>
               <span className="pc-etiqueta-suave">Teléfono: </span>
-              <strong>+57 315 234 8890</strong>
+              <strong>{servicioActivo && servicioActivo.clienteTelefono ? `+57 ${servicioActivo.clienteTelefono}` : '—'}</strong>
             </div>
             <div>
               <span className="pc-etiqueta-suave">Conductor: </span>
@@ -52,16 +57,16 @@ export default function PanelConductor({
             <div className="pc-punto-fila">
               <div className="pc-circulo">A</div>
               <div>
-                <p className="pc-punto-tipo">Origen · Chapinero</p>
-                <p className="pc-punto-direccion">Cra 15 # 93-40, Apto 402 (Con ascensor)</p>
+                <p className="pc-punto-tipo">Origen</p>
+                <p className="pc-punto-direccion">{servicioActivo ? servicioActivo.origen : '—'}</p>
               </div>
             </div>
 
             <div className="pc-punto-fila">
               <div className="pc-circulo destino">B</div>
               <div>
-                <p className="pc-punto-tipo">Destino · Suba</p>
-                <p className="pc-punto-direccion">Calle 127 # 45-12, Torre 3 Apto 801</p>
+                <p className="pc-punto-tipo">Destino</p>
+                <p className="pc-punto-direccion">{servicioActivo ? servicioActivo.destino : '—'}</p>
               </div>
             </div>
           </div>
@@ -84,6 +89,7 @@ export default function PanelConductor({
             <button
               type="button"
               onClick={() => setPage('co_parada')}
+              disabled={!servicioActivo}
               className="btn btn-primario"
             >
               <span className="material-symbols-outlined">pin_drop</span>
@@ -93,6 +99,7 @@ export default function PanelConductor({
             <button
               type="button"
               onClick={() => setPage('co_gps')}
+              disabled={!servicioActivo}
               className="btn btn-secundario"
             >
               <span className="material-symbols-outlined">navigation</span>

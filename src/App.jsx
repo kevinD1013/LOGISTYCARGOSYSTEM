@@ -1,8 +1,16 @@
 import { useState, useEffect } from 'react';
 
-// Listas editables solo desde código
+// Datos semilla: se usan solo la primera vez, luego manda lo guardado en localStorage
 import { ADMINISTRADORES } from './datos/administradores';
 import { CONDUCTORES } from './datos/conductores';
+import {
+  VEHICULOS_INICIALES,
+  CLIENTES_INICIALES,
+  SERVICIOS_INICIALES,
+  FACTURAS_INICIALES,
+  TICKETS_INICIALES,
+  INVENTARIO_INICIAL
+} from './datos/datosIniciales';
 
 // Módulo Autenticación
 import Iniciosesion from './Paginaspartes/Iniciosecion/Iniciosesion';
@@ -41,55 +49,25 @@ import Clientes from './Paginaspartes/Administrador/Clientes';
 import Reportes from './Paginaspartes/Administrador/Reportes';
 import Configuracion from './Paginaspartes/Administrador/Configuracion';
 
-const INVENTARIO_INICIAL = [
-  { id: 1, nombre: 'Sofá modular 3 puestos', categoria: 'Sala / Comedor', marcado: true },
-  { id: 2, nombre: 'Nevera Nevecón Samsung', categoria: 'Electrodoméstico', marcado: true },
-  { id: 3, nombre: 'Comedor madera 6 puestos', categoria: 'Sala / Comedor', marcado: false },
-  { id: 4, nombre: 'Cama Queen + Base cama', categoria: 'Alcoba', marcado: false },
-  { id: 5, nombre: '14 Cajas selladas y etiquetadas', categoria: 'Cajas / Embalaje', marcado: false }
-];
+// Versión de los datos guardados: si cambia, se limpian los datos viejos y se carga la semilla nueva
+const VERSION_DATOS = '2';
+if (localStorage.getItem('lc_version') !== VERSION_DATOS) {
+  Object.keys(localStorage)
+    .filter((clave) => clave.startsWith('lc_'))
+    .forEach((clave) => localStorage.removeItem(clave));
+  localStorage.setItem('lc_version', VERSION_DATOS);
+}
 
-const FACTURAS_INICIALES = [
-  {
-    codigo: 'FAC-2026-0411',
-    servicio: 'SRV-2026-00852',
-    concepto: 'Mudanza Residencial (Chapinero → Suba)',
-    fecha: '2026-11-20',
-    monto: 335000,
-    estado: 'Pendiente'
-  },
-  {
-    codigo: 'FAC-2026-0389',
-    servicio: 'SRV-2026-00815',
-    concepto: 'Transporte de Carga Puntual — Bogotá D.C.',
-    fecha: '2026-10-28',
-    monto: 195000,
-    estado: 'Pagado',
-    metodo: 'PSE · Débito bancario'
-  },
-  {
-    codigo: 'FAC-2026-0354',
-    servicio: 'SRV-2026-00762',
-    concepto: 'Mudanza Residencial (Bogotá → Chía)',
-    fecha: '2026-09-14',
-    monto: 340000,
-    estado: 'Pagado',
-    metodo: 'Tarjeta Crédito / Débito'
+// Lee una clave de localStorage; si no existe (null) devuelve los datos iniciales
+const leerGuardado = (clave, inicial) => {
+  const guardado = localStorage.getItem(clave);
+  if (guardado === null) return inicial;
+  try {
+    return JSON.parse(guardado);
+  } catch {
+    return inicial;
   }
-];
-
-const TICKETS_INICIALES = [
-  {
-    codigo: 'TKT-2026-0123',
-    cliente: 'Ana García',
-    orden: 'SRV-2026-00852',
-    categoria: 'Actualización de direcciones o inventario',
-    asunto: 'Autorización de parqueadero en torre destino',
-    mensaje: 'Ya quedó radicado el permiso en la portería de Suba para el camión NPR.',
-    fecha: '20/11/2026',
-    estado: 'Resuelto'
-  }
-];
+};
 
 const PAGINAS_CONDUCTOR = [
   'dash_conductor',
@@ -124,65 +102,37 @@ const PAGINAS_ADMIN = [
 ];
 
 export default function App() {
-  const [page, setPage] = useState('login');
-  const [role, setRole] = useState('');
-  const [usuarioActual, setUsuarioActual] = useState(null);
+  // Sesión guardada (lc_sesion): así F5 no cierra la sesión ni cambia de pantalla
+  const [usuarioActual, setUsuarioActual] = useState(() => {
+    const sesion = leerGuardado('lc_sesion', null);
+    return sesion ? sesion.usuarioActual : null;
+  });
+  const [page, setPage] = useState(() => {
+    const sesion = leerGuardado('lc_sesion', null);
+    return sesion && sesion.usuarioActual ? sesion.page : 'login';
+  });
+  const [role, setRole] = useState(() => {
+    const sesion = leerGuardado('lc_sesion', null);
+    return sesion && sesion.role ? sesion.role : '';
+  });
   const [toast, setToast] = useState('');
 
-// Estados operativos compartidos (guardados en localStorage)
-  const [etapaActual, setEtapaActual] = useState(() => {
-    const guardada = localStorage.getItem('lc_etapa');
-    return guardada ? Number(guardada) : 1;
-  });
+  // Estados operativos compartidos (semilla inicial + localStorage)
+  const [etapaActual, setEtapaActual] = useState(() => Number(leerGuardado('lc_etapa', 0)));
+  const [inventario, setInventario] = useState(() => leerGuardado('lc_inventario', INVENTARIO_INICIAL));
+  const [novedades, setNovedades] = useState(() => leerGuardado('lc_novedades', []));
+  const [fallasMecanicas, setFallasMecanicas] = useState(() => leerGuardado('lc_fallas', []));
 
-  const [inventario, setInventario] = useState(() => {
-    const guardado = localStorage.getItem('lc_inventario');
-    return guardado ? JSON.parse(guardado) : INVENTARIO_INICIAL;
-  });
-
-  const [novedades, setNovedades] = useState(() => {
-    const guardadas = localStorage.getItem('lc_novedades');
-    return guardadas ? JSON.parse(guardadas) : [];
-  });
-
-  const [fallasMecanicas, setFallasMecanicas] = useState(() => {
-    const guardadas = localStorage.getItem('lc_fallas');
-    return guardadas ? JSON.parse(guardadas) : [];
-  });
-
-  // Estados del flujo del Cliente (guardados en localStorage)
+  // Estados del flujo del Cliente
   const [cotizacionSeleccionada, setCotizacionSeleccionada] = useState(null);
+  const [serviciosCliente, setServiciosCliente] = useState(() => leerGuardado('lc_servicios', SERVICIOS_INICIALES));
+  const [facturas, setFacturas] = useState(() => leerGuardado('lc_facturas', FACTURAS_INICIALES));
+  const [ticketsSoporte, setTicketsSoporte] = useState(() => leerGuardado('lc_tickets', TICKETS_INICIALES));
 
-  const [serviciosCliente, setServiciosCliente] = useState(() => {
-    const guardados = localStorage.getItem('lc_servicios');
-    return guardados ? JSON.parse(guardados) : [];
-  });
-
-  const [facturas, setFacturas] = useState(() => {
-    const guardadas = localStorage.getItem('lc_facturas');
-    return guardadas ? JSON.parse(guardadas) : FACTURAS_INICIALES;
-  });
-
-  const [ticketsSoporte, setTicketsSoporte] = useState(() => {
-    const guardados = localStorage.getItem('lc_tickets');
-    return guardados ? JSON.parse(guardados) : TICKETS_INICIALES;
-  });
-
-  // Estados del Administrador y Clientes (guardados en localStorage)
-  const [conductoresLista, setConductoresLista] = useState(() => {
-    const guardados = localStorage.getItem('lc_conductores');
-    return guardados ? JSON.parse(guardados) : [];
-  });
-
-  const [vehiculosFlota, setVehiculosFlota] = useState(() => {
-    const guardados = localStorage.getItem('lc_vehiculos');
-    return guardados ? JSON.parse(guardados) : [];
-  });
-
-  const [clientes, setClientes] = useState(() => {
-    const guardados = localStorage.getItem('lc_clientes');
-    return guardados ? JSON.parse(guardados) : [];
-  });
+  // Estados del Administrador (conductores, flota y clientes)
+  const [conductoresLista, setConductoresLista] = useState(() => leerGuardado('lc_conductores', CONDUCTORES));
+  const [vehiculosFlota, setVehiculosFlota] = useState(() => leerGuardado('lc_vehiculos', VEHICULOS_INICIALES));
+  const [clientes, setClientes] = useState(() => leerGuardado('lc_clientes', CLIENTES_INICIALES));
 
   // Guarda automáticamente cualquier cambio en el navegador
   useEffect(() => {
@@ -208,13 +158,25 @@ export default function App() {
     vehiculosFlota,
     clientes
   ]);
+
+  // Guarda la sesión (usuario, pantalla y rol); si no hay usuario, la borra
+  useEffect(() => {
+    if (usuarioActual) {
+      localStorage.setItem('lc_sesion', JSON.stringify({ usuarioActual, page, role }));
+    } else {
+      localStorage.removeItem('lc_sesion');
+    }
+  }, [usuarioActual, page, role]);
+
   const mostrarToast = (mensaje) => {
     setToast(mensaje);
     setTimeout(() => setToast(''), 3000);
   };
-const registrarCliente = (nuevoCliente) => {
+
+  // Registro público de clientes (queda en lc_clientes y puede iniciar sesión)
+  const registrarCliente = (nuevoCliente) => {
     const correoLimpio = nuevoCliente.correo.toLowerCase();
-    const existe = [...clientes, ...ADMINISTRADORES, ...CONDUCTORES].some(
+    const existe = [...clientes, ...ADMINISTRADORES, ...conductoresLista].some(
       (u) => u.correo.toLowerCase() === correoLimpio
     );
 
@@ -223,12 +185,16 @@ const registrarCliente = (nuevoCliente) => {
       return false;
     }
 
-    setClientes([...clientes, { ...nuevoCliente, rol: 'cliente' }]);
+    setClientes([
+      ...clientes,
+      { ...nuevoCliente, id: `CLI-${Date.now()}`, ciudad: 'Bogotá D.C.', rol: 'cliente' }
+    ]);
     setRole('cliente');
     mostrarToast('Cliente registrado. Ahora inicia sesión');
     return true;
   };
 
+  // Login: valida admins (archivo), clientes registrados y conductores creados por el admin
   const doLogin = (correoIngresado, passwordIngresada) => {
     if (!role) {
       mostrarToast('Selecciona primero un rol');
@@ -237,7 +203,7 @@ const registrarCliente = (nuevoCliente) => {
 
     let listaDelRol = [];
     if (role === 'cliente') listaDelRol = clientes;
-    else if (role === 'conductor') listaDelRol = [...CONDUCTORES, ...conductoresLista];
+    else if (role === 'conductor') listaDelRol = conductoresLista;
     else if (role === 'admin') listaDelRol = ADMINISTRADORES;
 
     const encontrado = listaDelRol.find(
@@ -253,7 +219,10 @@ const registrarCliente = (nuevoCliente) => {
       return;
     }
 
-    setUsuarioActual(encontrado);
+    // En la sesión no se guarda la contraseña
+    const sesionUsuario = { ...encontrado };
+    delete sesionUsuario.password;
+    setUsuarioActual(sesionUsuario);
 
     if (encontrado.rol === 'conductor') {
       setPage('dash_conductor');
@@ -269,6 +238,144 @@ const registrarCliente = (nuevoCliente) => {
     setRole('');
     setPage('login');
   };
+
+  // ---------- Flujo Admin -> Conductor ----------
+
+  // Asigna un servicio Pendiente a un conductor y vehículo Disponibles
+  const asignarServicio = (codigoServicio, conductorId, placa, instrucciones) => {
+    const servicio = serviciosCliente.find((s) => s.codigo === codigoServicio);
+    const conductor = conductoresLista.find((c) => c.id === conductorId);
+    const vehiculo = vehiculosFlota.find((v) => v.placa === placa);
+    if (!servicio || !conductor || !vehiculo) return false;
+
+    // El servicio pasa a Asignado con los datos reales del conductor y del vehículo
+    setServiciosCliente(
+      serviciosCliente.map((s) =>
+        s.codigo === codigoServicio
+          ? {
+              ...s,
+              estado: 'Asignado',
+              conductorId: conductor.id,
+              conductorNombre: conductor.nombre,
+              vehiculoPlaca: vehiculo.placa,
+              vehiculo: vehiculo.modelo,
+              instrucciones: instrucciones || ''
+            }
+          : s
+      )
+    );
+
+    // Conductor y vehículo quedan En ruta
+    setConductoresLista(
+      conductoresLista.map((c) => (c.id === conductor.id ? { ...c, estado: 'En ruta' } : c))
+    );
+    setVehiculosFlota(
+      vehiculosFlota.map((v) => (v.placa === vehiculo.placa ? { ...v, estado: 'En ruta' } : v))
+    );
+
+    // Si no hay otro servicio en marcha, se reinicia la etapa y el checklist con el inventario del cliente
+    const hayOtroEnMarcha = serviciosCliente.some((s) => s.estado === 'Asignado');
+    if (!hayOtroEnMarcha) {
+      setEtapaActual(0);
+      if (servicio.articulos && servicio.articulos.length > 0) {
+        setInventario(
+          servicio.articulos.map((nombre, indice) => ({
+            id: indice + 1,
+            nombre,
+            categoria: 'Declarado por el cliente',
+            marcado: false
+          }))
+        );
+      }
+    }
+    return true;
+  };
+
+  // Cierra el servicio: suma un viaje al conductor y libera conductor y vehículo
+  const completarServicio = (servicio) => {
+    setServiciosCliente(
+      serviciosCliente.map((s) =>
+        s.codigo === servicio.codigo ? { ...s, estado: 'Completado' } : s
+      )
+    );
+    setConductoresLista(
+      conductoresLista.map((c) =>
+        c.id === servicio.conductorId
+          ? { ...c, viajes: (c.viajes || 0) + 1, estado: 'Disponible' }
+          : c
+      )
+    );
+    // Si el vehículo quedó en Mantenimiento por una falla, no se libera
+    setVehiculosFlota(
+      vehiculosFlota.map((v) =>
+        v.placa === servicio.vehiculoPlaca && v.estado === 'En ruta'
+          ? { ...v, estado: 'Disponible' }
+          : v
+      )
+    );
+  };
+
+  // Cambia la etapa; al llegar a la última (3) el servicio se completa
+  const cambiarEtapa = (nuevaEtapa, servicio) => {
+    if (nuevaEtapa >= 3 && servicio) {
+      completarServicio(servicio);
+      setEtapaActual(0);
+      mostrarToast(`Servicio ${servicio.codigo} completado`);
+      return;
+    }
+    setEtapaActual(nuevaEtapa);
+  };
+
+  // Etapa que se muestra según el estado del servicio (la etapa guardada solo aplica al Asignado)
+  const etapaDeServicio = (servicio) => {
+    if (!servicio) return 0;
+    if (servicio.estado === 'Completado') return 3;
+    if (servicio.estado === 'Asignado') return etapaActual;
+    return 0;
+  };
+
+  // ---------- Datos derivados por rol ----------
+
+  // Conductor: servicio asignado, vehículo real y datos frescos de la lista
+  const esConductor = usuarioActual && usuarioActual.rol === 'conductor';
+  const conductorVivo = esConductor
+    ? conductoresLista.find((c) => c.id === usuarioActual.id) || usuarioActual
+    : null;
+  const servicioAsignado = esConductor
+    ? serviciosCliente.find((s) => s.conductorId === usuarioActual.id && s.estado === 'Asignado')
+    : null;
+  const placaHabitual =
+    conductorVivo && conductorVivo.vehiculoAsignado ? conductorVivo.vehiculoAsignado.split(' ')[0] : '';
+  const placaConductor = servicioAsignado ? servicioAsignado.vehiculoPlaca : placaHabitual;
+  const vehiculoActivo = vehiculosFlota.find((v) => v.placa === placaConductor) || null;
+  // Usuario conductor enriquecido con la placa y ficha del vehículo que le dio el Administrador
+  const usuarioConductor = esConductor
+    ? {
+        ...conductorVivo,
+        placa: placaConductor || 'Sin asignar',
+        vehiculo: vehiculoActivo ? vehiculoActivo.modelo : 'Sin vehículo',
+        capacidad: vehiculoActivo ? vehiculoActivo.capacidad : 'Sin datos',
+        soat: vehiculoActivo ? vehiculoActivo.soat : 'Sin datos',
+        tecnomecanica: vehiculoActivo ? vehiculoActivo.tecno : 'Sin datos'
+      }
+    : null;
+
+  // Cliente: solo ve sus propios servicios, facturas y tickets
+  const esCliente = usuarioActual && usuarioActual.rol === 'cliente';
+  const misServicios = esCliente
+    ? serviciosCliente.filter((s) => s.clienteCorreo === usuarioActual.correo)
+    : [];
+  const misFacturas = esCliente
+    ? facturas.filter((f) => f.clienteCorreo === usuarioActual.correo)
+    : [];
+  const servicioCliente =
+    misServicios.find((s) => s.estado === 'Asignado') ||
+    misServicios.find((s) => s.estado === 'Pendiente') ||
+    misServicios.find((s) => s.estado === 'Completado') ||
+    null;
+
+  // Administrador: servicio en marcha que se monitorea en el panel
+  const servicioMonitoreado = serviciosCliente.find((s) => s.estado === 'Asignado') || null;
 
   return (
     <div>
@@ -316,16 +423,17 @@ const registrarCliente = (nuevoCliente) => {
           <HeaderConductor
             page={page}
             setPage={setPage}
-            usuarioActual={usuarioActual}
+            usuarioActual={usuarioConductor}
             cerrarSesion={cerrarSesion}
             mostrarToast={mostrarToast}
           />
 
           {page === 'dash_conductor' && (
             <PanelConductor
-              usuarioActual={usuarioActual}
+              usuarioActual={usuarioConductor}
               setPage={setPage}
-              etapaActual={etapaActual}
+              servicioActivo={servicioAsignado}
+              etapaActual={etapaDeServicio(servicioAsignado)}
               inventario={inventario}
               novedades={novedades}
               fallasMecanicas={fallasMecanicas}
@@ -335,8 +443,9 @@ const registrarCliente = (nuevoCliente) => {
           {page === 'co_parada' && (
             <ParadaActual
               setPage={setPage}
-              etapaActual={etapaActual}
-              setEtapaActual={setEtapaActual}
+              servicioActivo={servicioAsignado}
+              etapaActual={etapaDeServicio(servicioAsignado)}
+              setEtapaActual={(nuevaEtapa) => cambiarEtapa(nuevaEtapa, servicioAsignado)}
               mostrarToast={mostrarToast}
             />
           )}
@@ -344,6 +453,7 @@ const registrarCliente = (nuevoCliente) => {
           {page === 'co_checklist' && (
             <ChecklistCarga
               setPage={setPage}
+              servicioActivo={servicioAsignado}
               inventario={inventario}
               setInventario={setInventario}
               mostrarToast={mostrarToast}
@@ -353,7 +463,8 @@ const registrarCliente = (nuevoCliente) => {
           {page === 'co_gps' && (
             <GpsNavegacion
               setPage={setPage}
-              usuarioActual={usuarioActual}
+              servicioActivo={servicioAsignado}
+              usuarioActual={usuarioConductor}
               mostrarToast={mostrarToast}
             />
           )}
@@ -361,7 +472,9 @@ const registrarCliente = (nuevoCliente) => {
           {page === 'co_vehiculo' && (
             <MiVehiculo
               setPage={setPage}
-              usuarioActual={usuarioActual}
+              usuarioActual={usuarioConductor}
+              servicioActivo={servicioAsignado}
+              vehiculoActivo={vehiculoActivo}
               mostrarToast={mostrarToast}
             />
           )}
@@ -369,7 +482,8 @@ const registrarCliente = (nuevoCliente) => {
           {page === 'co_novedad' && (
             <ReportarNovedad
               setPage={setPage}
-              usuarioActual={usuarioActual}
+              servicioActivo={servicioAsignado}
+              usuarioActual={usuarioConductor}
               novedades={novedades}
               setNovedades={setNovedades}
               mostrarToast={mostrarToast}
@@ -379,7 +493,9 @@ const registrarCliente = (nuevoCliente) => {
           {page === 'co_mecanico' && (
             <ReportarProblemaMecanico
               setPage={setPage}
-              usuarioActual={usuarioActual}
+              usuarioActual={usuarioConductor}
+              vehiculosFlota={vehiculosFlota}
+              setVehiculosFlota={setVehiculosFlota}
               fallasMecanicas={fallasMecanicas}
               setFallasMecanicas={setFallasMecanicas}
               mostrarToast={mostrarToast}
@@ -389,8 +505,8 @@ const registrarCliente = (nuevoCliente) => {
           {page === 'co_historial' && (
             <HistorialConductor
               setPage={setPage}
-              usuarioActual={usuarioActual}
-              etapaActual={etapaActual}
+              usuarioActual={usuarioConductor}
+              serviciosCliente={serviciosCliente}
             />
           )}
         </div>
@@ -410,10 +526,11 @@ const registrarCliente = (nuevoCliente) => {
             <PanelCliente
               usuarioActual={usuarioActual}
               setPage={setPage}
-              etapaActual={etapaActual}
+              servicioActivo={servicioCliente}
+              etapaActual={etapaDeServicio(servicioCliente)}
               novedades={novedades}
-              serviciosCliente={serviciosCliente}
-              facturas={facturas}
+              serviciosCliente={misServicios}
+              facturas={misFacturas}
             />
           )}
 
@@ -441,7 +558,8 @@ const registrarCliente = (nuevoCliente) => {
           {page === 'cl_seguimiento' && (
             <SeguimientoServicio
               setPage={setPage}
-              etapaActual={etapaActual}
+              servicioActivo={servicioCliente}
+              etapaActual={etapaDeServicio(servicioCliente)}
               inventario={inventario}
               novedades={novedades}
               mostrarToast={mostrarToast}
@@ -452,8 +570,7 @@ const registrarCliente = (nuevoCliente) => {
             <MisServicios
               setPage={setPage}
               usuarioActual={usuarioActual}
-              serviciosCliente={serviciosCliente}
-              etapaActual={etapaActual}
+              serviciosCliente={misServicios}
               mostrarToast={mostrarToast}
             />
           )}
@@ -472,7 +589,7 @@ const registrarCliente = (nuevoCliente) => {
             <Soporte
               setPage={setPage}
               usuarioActual={usuarioActual}
-              serviciosCliente={serviciosCliente}
+              serviciosCliente={misServicios}
               ticketsSoporte={ticketsSoporte}
               setTicketsSoporte={setTicketsSoporte}
               mostrarToast={mostrarToast}
@@ -495,7 +612,8 @@ const registrarCliente = (nuevoCliente) => {
             <PanelAdministrador
               usuarioActual={usuarioActual}
               setPage={setPage}
-              etapaActual={etapaActual}
+              servicioMonitoreado={servicioMonitoreado}
+              etapaActual={etapaDeServicio(servicioMonitoreado)}
               serviciosCliente={serviciosCliente}
               novedades={novedades}
               fallasMecanicas={fallasMecanicas}
@@ -510,7 +628,7 @@ const registrarCliente = (nuevoCliente) => {
               setPage={setPage}
               serviciosCliente={serviciosCliente}
               etapaActual={etapaActual}
-              setEtapaActual={setEtapaActual}
+              cambiarEtapa={cambiarEtapa}
               mostrarToast={mostrarToast}
             />
           )}
@@ -519,7 +637,7 @@ const registrarCliente = (nuevoCliente) => {
             <Asignaciones
               setPage={setPage}
               serviciosCliente={serviciosCliente}
-              setServiciosCliente={setServiciosCliente}
+              asignarServicio={asignarServicio}
               vehiculosFlota={vehiculosFlota}
               conductoresLista={conductoresLista}
               mostrarToast={mostrarToast}
@@ -531,6 +649,8 @@ const registrarCliente = (nuevoCliente) => {
               setPage={setPage}
               conductoresLista={conductoresLista}
               setConductoresLista={setConductoresLista}
+              vehiculosFlota={vehiculosFlota}
+              clientes={clientes}
               mostrarToast={mostrarToast}
             />
           )}
@@ -540,6 +660,7 @@ const registrarCliente = (nuevoCliente) => {
               setPage={setPage}
               vehiculosFlota={vehiculosFlota}
               setVehiculosFlota={setVehiculosFlota}
+              conductoresLista={conductoresLista}
               fallasMecanicas={fallasMecanicas}
               mostrarToast={mostrarToast}
             />
@@ -561,7 +682,8 @@ const registrarCliente = (nuevoCliente) => {
               setPage={setPage}
               facturas={facturas}
               serviciosCliente={serviciosCliente}
-              etapaActual={etapaActual}
+              vehiculosFlota={vehiculosFlota}
+              conductoresLista={conductoresLista}
               novedades={novedades}
               fallasMecanicas={fallasMecanicas}
               mostrarToast={mostrarToast}

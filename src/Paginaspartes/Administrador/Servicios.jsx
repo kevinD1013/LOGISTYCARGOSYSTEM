@@ -2,35 +2,6 @@ import { useState } from 'react';
 import './admin_comun.css';
 import './servicios.css';
 
-const HISTORICO_ADMIN = [
-  {
-    codigo: 'SRV-2026-00815',
-    cliente: 'Ana García',
-    titulo: 'Transporte de Carga Puntual — Bogotá D.C.',
-    fecha: '2026-10-28',
-    origen: 'Av. El Dorado # 68C-61',
-    destino: 'Cra 7 # 116-50',
-    vehiculo: 'Furgón NHR (2.5 Ton)',
-    conductor: 'Carlos Méndez',
-    placa: 'KLM-456',
-    valor: 195000,
-    estado: 'Completado'
-  },
-  {
-    codigo: 'SRV-2026-00762',
-    cliente: 'Ana García',
-    titulo: 'Mudanza Residencial — Chía / Sabana',
-    fecha: '2026-09-14',
-    origen: 'Calle 80 # 102-15',
-    destino: 'Conjunto Robledal Casa 14 (Chía)',
-    vehiculo: 'Camión NPR (3.5 Ton)',
-    conductor: 'Javier Morales',
-    placa: 'XYZ-789',
-    valor: 340000,
-    estado: 'Completado'
-  }
-];
-
 const formatearCOP = (valor) => {
   return new Intl.NumberFormat('es-CO', {
     style: 'currency',
@@ -42,37 +13,15 @@ const formatearCOP = (valor) => {
 export default function Servicios({
   setPage,
   serviciosCliente = [],
-  etapaActual = 1,
-  setEtapaActual,
+  etapaActual = 0,
+  cambiarEtapa,
   mostrarToast
 }) {
   const [filtroEstado, setFiltroEstado] = useState('Todos');
   const [busqueda, setBusqueda] = useState('');
 
-  const nuevasOrdenes = serviciosCliente.map((srv) => ({
-    ...srv,
-    cliente: srv.cliente || 'Ana García'
-  }));
-
-  const ordenActiva = {
-    codigo: 'SRV-2026-00852',
-    cliente: 'Ana García',
-    titulo: 'Mudanza Residencial — Bogotá D.C.',
-    fecha: '2026-11-20',
-    origen: 'Cra 15 # 93-40 (Chapinero)',
-    destino: 'Calle 127 # 45-12 (Suba)',
-    vehiculo: 'Camión NPR (3.5 Ton)',
-    conductor: 'Javier Morales',
-    placa: 'XYZ-789',
-    valor: 335000,
-    estado: etapaActual === 3 ? 'Completado' : 'En curso'
-  };
-
-  const catalogoServicios = [
-    ...nuevasOrdenes,
-    ordenActiva,
-    ...HISTORICO_ADMIN
-  ];
+  // Catálogo real: todos los servicios guardados en lc_servicios (de todos los clientes)
+  const catalogoServicios = serviciosCliente;
 
   const serviciosFiltrados = catalogoServicios.filter((srv) => {
     const coincideEstado =
@@ -81,28 +30,29 @@ export default function Servicios({
     const coincideTexto =
       !texto ||
       srv.codigo.toLowerCase().includes(texto) ||
-      srv.cliente.toLowerCase().includes(texto) ||
+      (srv.clienteNombre || '').toLowerCase().includes(texto) ||
       srv.origen.toLowerCase().includes(texto) ||
       srv.destino.toLowerCase().includes(texto);
 
     return coincideEstado && coincideTexto;
   });
 
-  const avanzarEtapaAdmin = () => {
-    if (!setEtapaActual || etapaActual >= 3) return;
+  // Avanza la etapa del servicio en marcha; al llegar a la última se completa
+  const avanzarEtapaAdmin = (srv) => {
+    if (!cambiarEtapa || etapaActual >= 3) return;
     const siguiente = etapaActual + 1;
-    setEtapaActual(siguiente);
-    mostrarToast(`Etapa de SRV-2026-00852 actualizada a fase ${siguiente + 1} de 4`);
+    cambiarEtapa(siguiente, srv);
+    mostrarToast(`Etapa de ${srv.codigo} actualizada a fase ${siguiente + 1} de 4`);
   };
 
   const obtenerBadge = (estado) => {
-    if (estado === 'En curso') return 'badge-terra';
-    if (estado === 'Programado') return 'badge-ocre';
+    if (estado === 'Asignado') return 'badge-terra';
+    if (estado === 'Pendiente') return 'badge-ocre';
     return 'badge-verde';
   };
 
   const obtenerClaseBorde = (estado) => {
-    if (estado === 'En curso') return 'en-curso';
+    if (estado === 'Asignado') return 'en-curso';
     if (estado === 'Completado') return 'completado';
     return '';
   };
@@ -148,7 +98,7 @@ export default function Servicios({
         </div>
 
         <div className="asrv-filtros">
-          {['Todos', 'Programado', 'En curso', 'Completado'].map((estado) => (
+          {['Todos', 'Pendiente', 'Asignado', 'Completado'].map((estado) => (
             <button
               key={estado}
               type="button"
@@ -175,7 +125,7 @@ export default function Servicios({
               <div className="asrv-top">
                 <div>
                   <p className="asrv-codigo">
-                    {srv.codigo} · Cliente: <strong>{srv.cliente}</strong>
+                    {srv.codigo} · Cliente: <strong>{srv.clienteNombre}</strong>
                   </p>
                   <h2 className="asrv-titulo">{srv.titulo}</h2>
                   <p className="asrv-subfecha">Fecha programada: {srv.fecha}</p>
@@ -194,7 +144,8 @@ export default function Servicios({
                 <div>
                   <p className="asrv-dato-label">Conductor / Placa</p>
                   <p className="asrv-dato-valor">
-                    {srv.conductor} ({srv.placa})
+                    {srv.conductorNombre}
+                    {srv.vehiculoPlaca ? ` (${srv.vehiculoPlaca})` : ''}
                   </p>
                 </div>
                 <div>
@@ -211,15 +162,15 @@ export default function Servicios({
 
               <div className="asrv-footer">
                 <span className="asrv-ruta-resumen">
-                  {srv.estado === 'Programado'
+                  {srv.estado === 'Pendiente'
                     ? 'Requiere asignación de unidad y conductor antes del despacho'
-                    : srv.estado === 'En curso'
+                    : srv.estado === 'Asignado'
                     ? 'Operación monitoreada en tiempo real'
                     : 'Servicio cerrado y acta digital archivada'}
                 </span>
 
                 <div className="asrv-acciones">
-                  {srv.estado === 'Programado' && (
+                  {srv.estado === 'Pendiente' && (
                     <button
                       type="button"
                       onClick={() => setPage('ad_asignaciones')}
@@ -230,10 +181,10 @@ export default function Servicios({
                     </button>
                   )}
 
-                  {srv.codigo === 'SRV-2026-00852' && etapaActual < 3 && (
+                  {srv.estado === 'Asignado' && etapaActual < 3 && (
                     <button
                       type="button"
-                      onClick={avanzarEtapaAdmin}
+                      onClick={() => avanzarEtapaAdmin(srv)}
                       className="btn btn-secundario"
                     >
                       <span className="material-symbols-outlined">fast_forward</span>

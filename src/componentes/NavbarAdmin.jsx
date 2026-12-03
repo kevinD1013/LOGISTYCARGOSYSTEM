@@ -16,7 +16,7 @@ export default function NavbarAdmin({ page, setPage, usuarioActual, cerrarSesion
     { id: 'ad_vehiculos', icono: 'local_shipping', texto: 'Vehículos' },
     { id: 'ad_conductores', icono: 'badge', texto: 'Conductores' },
     { id: 'ad_clientes', icono: 'group', texto: 'Clientes' }
-  ];// arreglo del menu y mejora de la eficiencia guardando los daros de navegacion en un solo lugar 
+  ];
 
 
   //renderizado 
@@ -60,5 +60,4 @@ export default function NavbarAdmin({ page, setPage, usuarioActual, cerrarSesion
       </div>
     </header>
   );
-}//perfil y cierre de sesion 
-//<div className="nav-admin-avatar">{iniciales}</div> muestra el nombre y lo conecta con el <button onClick={cerrarSesion} className="nav-admin-salir" title="Cerrar sesión">
+}

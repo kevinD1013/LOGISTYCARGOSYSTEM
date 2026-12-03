@@ -19,7 +19,7 @@ const RUTA_BOGOTA = [
 const HITOS_SEGUIMIENTO = [
   {
     titulo: '1. Vehículo en camino al origen',
-    desc: 'Unidad despachada hacia Cra 15 # 93-40 (Chapinero)',
+    desc: 'Unidad despachada hacia la dirección de recogida',
     coord: [4.6735, -74.0492],
     eta: '45 min'
   },
@@ -30,8 +30,8 @@ const HITOS_SEGUIMIENTO = [
     eta: '34 min'
   },
   {
-    titulo: '3. En tránsito por Autopista Norte',
-    desc: 'Desplazamiento hacia Calle 127 # 45-12 (Suba)',
+    titulo: '3. En tránsito hacia el destino',
+    desc: 'Desplazamiento hacia la dirección de entrega',
     coord: [4.6860, -74.0562],
     eta: '16 min'
   },
@@ -66,7 +66,8 @@ const iconoCamion = L.divIcon({
 
 export default function SeguimientoServicio({
   setPage,
-  etapaActual = 1,
+  servicioActivo = null,
+  etapaActual = 0,
   inventario = [],
   novedades = [],
   mostrarToast
@@ -75,7 +76,11 @@ export default function SeguimientoServicio({
 
   const hitoActual = HITOS_SEGUIMIENTO[etapaActual] || HITOS_SEGUIMIENTO[1];
   const itemsVerificados = inventario.filter((item) => item.marcado).length;
-  const ultimaNovedad = novedades.length > 0 ? novedades[0] : null;
+  // Última novedad reportada para el servicio de este cliente
+  const ultimaNovedad =
+    novedades.find((n) => servicioActivo && n.servicio === servicioActivo.codigo) || null;
+  const placaServicio = servicioActivo && servicioActivo.vehiculoPlaca ? servicioActivo.vehiculoPlaca : 'sin asignar';
+  const nombreConductor = servicioActivo ? servicioActivo.conductorNombre : 'Por asignar';
 
   const sincronizarUbicacion = () => {
     const hora = new Date().toLocaleTimeString([], {
@@ -83,7 +88,7 @@ export default function SeguimientoServicio({
       minute: '2-digit'
     });
     setUltimaConsulta(`Actualizado ${hora}`);
-    mostrarToast('Telemetría GPS sincronizada con el vehículo XYZ-789');
+    mostrarToast(`Telemetría GPS sincronizada con el vehículo ${placaServicio}`);
   };
 
   return (
@@ -99,7 +104,7 @@ export default function SeguimientoServicio({
             Volver a Mi panel
           </button>
           <div>
-            <p className="cli-codigo-servicio">Orden SRV-2026-00852 · Rastreo satelital</p>
+            <p className="cli-codigo-servicio">Orden {servicioActivo ? servicioActivo.codigo : '—'} · Rastreo satelital</p>
             <h1 className="cli-titulo-vista">Seguimiento de mi mudanza en vivo</h1>
           </div>
         </div>
@@ -143,16 +148,16 @@ export default function SeguimientoServicio({
               />
 
               <Marker position={COORD_ORIGEN} icon={iconoOrigen}>
-                <Popup>Recogida A: Cra 15 # 93-40 (Chapinero)</Popup>
+                <Popup>Recogida A: {servicioActivo ? servicioActivo.origen : 'Origen'}</Popup>
               </Marker>
 
               <Marker position={COORD_DESTINO} icon={iconoDestino}>
-                <Popup>Entrega B: Calle 127 # 45-12 (Suba)</Popup>
+                <Popup>Entrega B: {servicioActivo ? servicioActivo.destino : 'Destino'}</Popup>
               </Marker>
 
               <Marker position={hitoActual.coord} icon={iconoCamion}>
                 <Popup>
-                  <strong>Javier Morales · XYZ-789</strong><br />
+                  <strong>{nombreConductor} · {placaServicio}</strong><br />
                   Estado: {hitoActual.titulo}
                 </Popup>
               </Marker>
@@ -172,7 +177,7 @@ export default function SeguimientoServicio({
             <button
               type="button"
               onClick={() =>
-                mostrarToast('Llamando al conductor Javier Morales (+57 310 489 2210)...')
+                mostrarToast(`Llamando al conductor ${nombreConductor}...`)
               }
               className="btn btn-secundario cli-btn-full"
             >
@@ -187,11 +192,13 @@ export default function SeguimientoServicio({
             <h2 className="cli-subtitulo-card">Unidad y estado del traslado</h2>
 
             <div className="seg-conductor-ficha">
-              <div className="seg-conductor-avatar">JM</div>
+              <div className="seg-conductor-avatar">
+                {nombreConductor.split(' ').slice(0, 2).map((p) => p[0]?.toUpperCase() || '').join('')}
+              </div>
               <div>
-                <p className="seg-conductor-nombre">Javier Morales</p>
+                <p className="seg-conductor-nombre">{nombreConductor}</p>
                 <p className="seg-conductor-vehiculo">
-                  Chevrolet NPR Furgón · Placa XYZ-789
+                  {servicioActivo && servicioActivo.vehiculo ? servicioActivo.vehiculo : 'Vehículo por asignar'} · Placa {placaServicio}
                 </p>
               </div>
             </div>

@@ -5,7 +5,7 @@ import './parada_actual.css';
 const ETAPAS_DETALLE = [
   {
     titulo: '1. Camino al origen',
-    descripcion: 'Desplazamiento hacia Cra 15 # 93-40, Chapinero'
+    descripcion: 'Desplazamiento hacia la dirección de recogida'
   },
   {
     titulo: '2. Cargando inventario',
@@ -13,7 +13,7 @@ const ETAPAS_DETALLE = [
   },
   {
     titulo: '3. En ruta al destino',
-    descripcion: 'Traslado hacia Calle 127 # 45-12, Suba'
+    descripcion: 'Traslado hacia la dirección de entrega'
   },
   {
     titulo: '4. Entrega completada',
@@ -23,11 +23,13 @@ const ETAPAS_DETALLE = [
 
 export default function ParadaActual({
   setPage,
-  etapaActual = 2,
+  servicioActivo = null,
+  etapaActual = 0,
   setEtapaActual,
   mostrarToast
 }) {
-  const [receptorNombre, setReceptorNombre] = useState('Ana García');
+  // Por defecto recibe el cliente titular del servicio asignado
+  const [receptorNombre, setReceptorNombre] = useState(servicioActivo ? servicioActivo.clienteNombre : '');
   const [observacionEntrega, setObservacionEntrega] = useState('');
 
   const avanzarEtapa = () => {
@@ -35,14 +37,13 @@ export default function ParadaActual({
       const siguiente = etapaActual + 1;
       setEtapaActual(siguiente);
       mostrarToast(`Etapa actualizada: ${ETAPAS_DETALLE[siguiente].titulo}`);
+      // Al llegar a la última etapa App.jsx completa el servicio; se vuelve al panel
+      if (siguiente === ETAPAS_DETALLE.length - 1) setPage('dash_conductor');
     }
   };
 
   const copiarDireccion = () => {
-    const direccionActiva =
-      etapaActual <= 1
-        ? 'Cra 15 # 93-40, Apto 402, Chapinero, Bogotá'
-        : 'Calle 127 # 45-12, Torre 3 Apto 801, Suba, Bogotá';
+    const direccionActiva = etapaActual <= 1 ? servicioActivo.origen : servicioActivo.destino;
 
     navigator.clipboard?.writeText(direccionActiva);
     mostrarToast('Dirección copiada al portapapeles');
@@ -51,11 +52,40 @@ export default function ParadaActual({
   const confirmarRecepcion = (e) => {
     e.preventDefault();
     if (!receptorNombre.trim()) return;
+    // Registrar la entrega final cierra el servicio (App.jsx suma el viaje y libera conductor y vehículo)
     setEtapaActual(3);
     mostrarToast(`Entrega firmada por ${receptorNombre.trim()}`);
+    setPage('dash_conductor');
   };
 
   const esDestino = etapaActual >= 2;
+
+  // Sin servicio asignado no hay parada que gestionar
+  if (!servicioActivo) {
+    return (
+      <main className="cond-contenedor">
+        <div className="cond-subvista-header">
+          <div className="cond-subvista-izq">
+            <button
+              type="button"
+              onClick={() => setPage('dash_conductor')}
+              className="cond-btn-volver"
+            >
+              <span className="material-symbols-outlined">arrow_back</span>
+              Volver a Mi ruta
+            </button>
+            <div>
+              <p className="cond-codigo-servicio">Sin servicio asignado</p>
+              <h1 className="cond-titulo-vista">Gestión de parada actual</h1>
+            </div>
+          </div>
+        </div>
+        <div className="card">
+          <p>No tienes un servicio activo. Cuando la oficina te asigne uno aparecerá aquí.</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="cond-contenedor">
@@ -71,7 +101,7 @@ export default function ParadaActual({
             Volver a Mi ruta
           </button>
           <div>
-            <p className="cond-codigo-servicio">Servicio SRV-2026-00852</p>
+            <p className="cond-codigo-servicio">Servicio {servicioActivo.codigo}</p>
             <h1 className="cond-titulo-vista">Gestión de parada actual</h1>
           </div>
         </div>
@@ -142,30 +172,29 @@ export default function ParadaActual({
             <div className="pa-dato-bloque">
               <p className="pa-dato-label">Dirección exacta</p>
               <p className="pa-dato-texto">
-                {esDestino
-                  ? 'Calle 127 # 45-12, Torre 3 Apto 801 · Suba'
-                  : 'Cra 15 # 93-40, Apto 402 · Chapinero'}
+                {esDestino ? servicioActivo.destino : servicioActivo.origen}
               </p>
             </div>
 
             <div className="pa-dato-bloque">
               <p className="pa-dato-label">Cliente responsable</p>
-              <p className="pa-dato-texto">Ana García · +57 315 234 8890</p>
+              <p className="pa-dato-texto">
+                {servicioActivo.clienteNombre}
+                {servicioActivo.clienteTelefono ? ` · +57 ${servicioActivo.clienteTelefono}` : ''}
+              </p>
             </div>
 
             <div className="pa-dato-bloque">
               <p className="pa-dato-label">Instrucciones de acceso</p>
               <p className="pa-dato-texto">
-                {esDestino
-                  ? 'Anunciarse en portería vehicular torre 3'
-                  : 'Ascensor de carga habilitado hasta las 5:00 PM'}
+                {servicioActivo.instrucciones || servicioActivo.notas || 'Sin instrucciones adicionales'}
               </p>
             </div>
 
             <div className="pa-botones-contacto">
               <button
                 type="button"
-                onClick={() => mostrarToast('Llamando a Ana García (+57 315 234 8890)...')}
+                onClick={() => mostrarToast(`Llamando a ${servicioActivo.clienteNombre}...`)}
                 className="btn btn-secundario"
               >
                 <span className="material-symbols-outlined">call</span>

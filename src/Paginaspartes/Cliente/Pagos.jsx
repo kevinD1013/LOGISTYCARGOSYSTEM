@@ -24,7 +24,10 @@ export default function Pagos({
   setFacturas,
   mostrarToast
 }) {
-  const pendientes = facturas.filter((f) => f.estado === 'Pendiente');
+  // Solo se muestran las facturas del cliente que inició sesión
+  const todasLasFacturas = facturas;
+  const misFacturas = todasLasFacturas.filter((f) => f.clienteCorreo === usuarioActual?.correo);
+  const pendientes = misFacturas.filter((f) => f.estado === 'Pendiente');
   const [codigoSeleccionado, setCodigoSeleccionado] = useState(
     pendientes[0]?.codigo || ''
   );
@@ -36,8 +39,8 @@ export default function Pagos({
   const facturaActiva =
     pendientes.find((f) => f.codigo === codigoSeleccionado) || pendientes[0] || null;
 
-  const totalPagado = facturas
-    .filter((f) => f.estado === 'Pagado')
+  const totalPagado = misFacturas
+    .filter((f) => f.estado === 'Pagada')
     .reduce((acc, f) => acc + f.monto, 0);
 
   const totalPendiente = pendientes.reduce((acc, f) => acc + f.monto, 0);
@@ -48,11 +51,12 @@ export default function Pagos({
 
     const metodoObj = METODOS_PAGO.find((m) => m.id === metodoPago);
 
-    const actualizadas = facturas.map((fac) =>
+    // Se actualiza sobre la lista completa para no perder las facturas de otros clientes
+    const actualizadas = todasLasFacturas.map((fac) =>
       fac.codigo === facturaActiva.codigo
         ? {
             ...fac,
-            estado: 'Pagado',
+            estado: 'Pagada',
             metodo: metodoObj?.nombre || 'PSE'
           }
         : fac
@@ -103,7 +107,7 @@ export default function Pagos({
 
         <div className="pag-kpi-card">
           <p className="pag-kpi-etiqueta">Facturas emitidas</p>
-          <p className="pag-kpi-valor">{facturas.length}</p>
+          <p className="pag-kpi-valor">{misFacturas.length}</p>
         </div>
       </div>
 
@@ -112,7 +116,7 @@ export default function Pagos({
           <h2 className="cli-subtitulo-card">Historial de facturación</h2>
 
           <div className="pag-lista-facturas">
-            {facturas.map((fac) => {
+            {misFacturas.map((fac) => {
               const esPendiente = fac.estado === 'Pendiente';
               const estaSeleccionada = facturaActiva?.codigo === fac.codigo;
 

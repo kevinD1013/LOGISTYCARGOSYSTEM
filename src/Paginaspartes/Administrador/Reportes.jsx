@@ -14,15 +14,17 @@ export default function Reportes({
   setPage,
   facturas = [],
   serviciosCliente = [],
-  etapaActual = 1,
+  vehiculosFlota = [],
+  conductoresLista = [],
   novedades = [],
   fallasMecanicas = [],
   mostrarToast
 }) {
   const [periodo, setPeriodo] = useState('Noviembre 2026');
 
+  // Ingresos reales: una factura 'Pagada' suma al recaudo, una 'Pendiente' a la cartera
   const totalPagado = facturas
-    .filter((f) => f.estado === 'Pagado')
+    .filter((f) => f.estado === 'Pagada')
     .reduce((acc, f) => acc + f.monto, 0);
 
   const totalPendiente = facturas
@@ -30,54 +32,49 @@ export default function Reportes({
     .reduce((acc, f) => acc + f.monto, 0);
 
   const totalBruto = totalPagado + totalPendiente;
-  const serviciosCerrados = 2 + (etapaActual === 3 ? 1 : 0);
-  const serviciosActivos = serviciosCliente.length + (etapaActual < 3 ? 1 : 0);
+  const serviciosCerrados = serviciosCliente.filter((s) => s.estado === 'Completado').length;
+  const serviciosActivos = serviciosCliente.filter(
+    (s) => s.estado === 'Pendiente' || s.estado === 'Asignado'
+  ).length;
   const tasaPuntualidad = novedades.length === 0 ? '98.4%' : '94.6%';
 
-  const desgloseLineas = [
-    {
-      nombre: 'Mudanzas Residenciales Urbanas (Bogotá)',
-      monto: 340000 + 335000,
-      porcentaje: 68,
-      ordenes: `${2 + serviciosCliente.length} servicios`,
-      claseBarra: ''
-    },
-    {
-      nombre: 'Transporte de Carga Puntual y Empresarial',
-      monto: 195000,
-      porcentaje: 21,
-      ordenes: '1 servicio',
-      claseBarra: 'terra'
-    },
-    {
-      nombre: 'Servicios Adicionales (Embalaje y Auxiliares)',
-      monto: 110000,
-      porcentaje: 11,
-      ordenes: 'Complementos incluidos',
-      claseBarra: 'ocre'
-    }
+  // Ingresos por línea de servicio, calculados con los servicios guardados
+  const lineasServicio = [
+    { nombre: 'Mudanzas Residenciales Urbanas', tipo: 'Mudanza Residencial', claseBarra: '' },
+    { nombre: 'Mudanzas de Oficina', tipo: 'Mudanza de Oficina', claseBarra: 'ocre' },
+    { nombre: 'Transporte de Carga Puntual y Empresarial', tipo: 'Transporte de Carga Puntual', claseBarra: 'terra' }
   ];
+  const montoTotalServicios = serviciosCliente.reduce((acc, s) => acc + s.valor, 0);
+  const desgloseLineas = lineasServicio.map((linea) => {
+    const delTipo = serviciosCliente.filter((s) => s.tipo === linea.tipo);
+    const monto = delTipo.reduce((acc, s) => acc + s.valor, 0);
+    return {
+      nombre: linea.nombre,
+      monto,
+      porcentaje: montoTotalServicios > 0 ? Math.round((monto / montoTotalServicios) * 100) : 0,
+      ordenes: `${delTipo.length} servicio(s)`,
+      claseBarra: linea.claseBarra
+    };
+  });
 
-  const rendimientoEquipo = [
-    {
-      nombre: 'Andrés Villalobos',
-      unidad: 'Camión FVR · JTR-912',
-      viajes: '31 viajes',
-      calificacion: '5.0 ★ · Sin novedades'
-    },
-    {
-      nombre: 'Javier Morales',
-      unidad: 'Chevrolet NPR · XYZ-789',
-      viajes: '28 viajes',
-      calificacion: '4.9 ★ · En operación'
-    },
-    {
-      nombre: 'Carlos Méndez',
-      unidad: 'Furgón NHR · KLM-456',
-      viajes: '24 viajes',
-      calificacion: '4.8 ★ · Disponible'
-    }
-  ];
+  // Desempeño real por conductor: usa el contador de viajes guardado en lc_conductores
+  const rendimientoEquipo = [...conductoresLista]
+    .sort((a, b) => (b.viajes || 0) - (a.viajes || 0))
+    .map((cond) => ({
+      nombre: cond.nombre,
+      unidad: cond.vehiculoAsignado || 'Sin vehículo asignado',
+      viajes: `${cond.viajes || 0} viajes`,
+      calificacion: `${Number(cond.calificacion || 5).toFixed(1)} ★ · ${cond.estado}`
+    }));
+
+  // Indicadores de calidad y flota
+  const promedioCalificacion =
+    conductoresLista.length > 0
+      ? conductoresLista.reduce((acc, c) => acc + Number(c.calificacion || 5), 0) / conductoresLista.length
+      : 5;
+  const vehiculosOperativos = vehiculosFlota.filter((v) => v.estado !== 'Mantenimiento').length;
+  const disponibilidadFlota =
+    vehiculosFlota.length > 0 ? Math.round((vehiculosOperativos / vehiculosFlota.length) * 100) : 0;
 
   const exportarReporte = () => {
     mostrarToast(`Reporte ejecutivo (${periodo}) exportado en formato PDF/CSV`);
@@ -220,11 +217,11 @@ export default function Reportes({
             <div className="arep-resumen-calidad">
               <div className="arep-calidad-fila">
                 <span>Satisfacción promedio del cliente</span>
-                <span className="badge badge-verde">4.9 / 5.0 ★</span>
+                <span className="badge badge-verde">{promedioCalificacion.toFixed(1)} / 5.0 ★</span>
               </div>
               <div className="arep-calidad-fila">
                 <span>Disponibilidad de camiones</span>
-                <span className="badge badge-ocre">75% operativa</span>
+                <span className="badge badge-ocre">{disponibilidadFlota}% operativa</span>
               </div>
               <div className="arep-calidad-fila">
                 <span>Incidentes mecánicos abiertos</span>

@@ -1,8 +1,24 @@
-# Logisty Cargo System: revisión SQL y documentos
+# Documentación de Logisty Cargo System
 
-La revisión parte de la [última versión revisada de main](https://github.com/mahecha200518-hub/LOGISTYCARGOSYSTEM/blob/1e366337242efb9ccf2ef62949d71473b0c1d3e7/DOCUMENTOS/03-base-de-datos/01-logisty-cargo-system-final.sql). Estos archivos quedan en `Kevin` para que el equipo los revise antes de integrarlos. No se cambió React, Node, npm ni la configuración de Vite.
+Los entregables están ordenados en el mismo recorrido que seguimos al hacer el proyecto: primero entendimos el problema, luego diseñamos los procesos y la base de datos, armamos el prototipo y lo validamos.
 
-## Archivos de esta revisión
+| Carpeta | Qué hay dentro |
+| --- | --- |
+| [**01 · Requisitos y propuesta**](01-requisitos-y-propuesta/) | Entrevista, requisitos, especificación IEEE, propuesta técnica, fichas y comparativas. |
+| [**02 · Análisis y diagramas**](02-analisis-y-diagramas/) | Casos de uso, diagramas de clases y despliegue, con archivos editables cuando estaban disponibles. |
+| [**03 · Base de datos**](03-base-de-datos/) | [SQL final](03-base-de-datos/01-logisty-cargo-system-final.sql), [normalización](03-base-de-datos/02-normalizacion.xlsx), [diccionario](03-base-de-datos/03-diccionario-de-datos.html) y modelos de Workbench. |
+| [**04 · Prototipos**](04-prototipos/) | Prototipos HTML anteriores al proyecto en React: [versión v4 final](04-prototipos/logisty-cargo-v4-final.html) y [versión navegable](04-prototipos/html-navegable/index.html). |
+| [**05 · Validación y pruebas**](05-validacion-y-pruebas/) | [Validación del prototipo](05-validacion-y-pruebas/validacion-del-prototipo.docx), [recorrido de prueba](05-validacion-y-pruebas/guia-de-pruebas.md) y pendientes detectados. |
+| [**06 · Presentación**](06-presentacion/) | Diapositivas de Logisty Cargo System. |
+| [**99 · Archivo histórico**](99-archivo/) | Copias idénticas, versiones anteriores y notas originales. Se conservan para consultar el avance del equipo. |
+
+Desde GitHub puedes descargar los archivos HTML para abrirlos como páginas. Para el prototipo navegable, conserva su carpeta completa: usa CSS, JavaScript e imágenes de esa misma carpeta. Para correr la app actual, usa el [README principal](../README.md#ejecutar-el-proyecto).
+
+## Revisión del SQL y la documentación vigente
+
+El SQL, la normalización y el diccionario se revisaron a partir de la última versión del equipo. Se conservan los entregables anteriores como referencia.
+
+### Archivos de esta revisión
 
 - [SQL corregido](03-base-de-datos/01-logisty-cargo-system-final.sql)
 - [Normalización en Excel](03-base-de-datos/02-normalizacion.xlsx)
@@ -11,7 +27,7 @@ La revisión parte de la [última versión revisada de main](https://github.com/
 - [Propuesta técnica ampliada v4.1 (editable)](01-requisitos-y-propuesta/05-propuesta-tecnica-ampliada-v4-1.docx)
 - [Diagrama EER en línea](https://sites.google.com/view/logistycargosystemeerdiagram/full-page-embed): coincide en tablas, columnas y relaciones. Para ver las validaciones nuevas consulta el SQL y el diccionario. Los .mwb de 24 tablas de la versión anterior no son fuentes de esta revisión.
 
-## Qué cambió y por qué
+### Qué cambió y por qué
 
 | Cambio | Por qué |
 | --- | --- |
@@ -25,7 +41,7 @@ La revisión parte de la [última versión revisada de main](https://github.com/
 | Ajusté los conteos, fichas y ejemplos del Excel y el diccionario. | Describen las 30 tablas, 115 columnas, 33 llaves foráneas, 4 vistas, 4 procedimientos, 1 función y 0 disparadores de la revisión. |
 | Actualicé el alcance y la propuesta. | La app actual usa React/Vite con `localStorage`; MySQL se prueba aparte. GPS en vivo, correo, cobros y servidor quedan como requisitos o integración pendiente, no como evidencia. |
 
-## Qué se probó
+### Qué se probó
 
 - Importación completa desde cero en **MySQL 8.4.13** con el registro binario activo y nombres de tabla sensibles a mayúsculas. Se probó el SQL revisado, no una base del proyecto en uso.
 - **13 pruebas de rechazo** de datos inválidos o duplicados. También se comprobó que un costo negativo falla tanto en un `INSERT` como en un `UPDATE`.

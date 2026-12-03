@@ -1,100 +1,68 @@
 import { useState } from 'react';
-import { CONDUCTORES } from '../../datos/conductores';
 import './admin_comun.css';
 import './asignaciones.css';
-
-const FLOTA_DISPONIBLE = [
-  { placa: 'XYZ-789', modelo: 'Chevrolet NPR (3.5 Ton)', estado: 'En ruta' },
-  { placa: 'KLM-456', modelo: 'Furgón NHR (2.5 Ton)', estado: 'Disponible' },
-  { placa: 'JTR-912', modelo: 'Camión FVR (6.0 Ton)', estado: 'Disponible' },
-  { placa: 'WQP-304', modelo: 'Chevrolet NKR (3.0 Ton)', estado: 'Disponible' }
-];
-
-const EQUIPO_BASE = [
-  { nombre: 'Javier Morales', licencia: 'C2 · Vigente' },
-  { nombre: 'Carlos Méndez', licencia: 'C2 · Vigente' },
-  { nombre: 'Andrés Villalobos', licencia: 'C3 · Vigente' }
-];
 
 export default function Asignaciones({
   setPage,
   serviciosCliente = [],
-  setServiciosCliente,
-  vehiculosFlota,
-  conductoresLista,
+  asignarServicio,
+  vehiculosFlota = [],
+  conductoresLista = [],
   mostrarToast
 }) {
-  const listaConductores =
-    conductoresLista && conductoresLista.length > 0
-      ? conductoresLista
-      : [...CONDUCTORES, ...EQUIPO_BASE].filter(
-          (item, index, self) =>
-            index === self.findIndex((c) => c.nombre === item.nombre)
-        );
+  // Solo se despachan servicios Pendientes con conductores y vehículos Disponibles
+  const pendientes = serviciosCliente.filter((s) => s.estado === 'Pendiente');
+  const conductoresDisponibles = conductoresLista.filter((c) => c.estado === 'Disponible');
+  const vehiculosDisponibles = vehiculosFlota.filter((v) => v.estado === 'Disponible');
 
-  const listaVehiculos =
-    vehiculosFlota && vehiculosFlota.length > 0
-      ? vehiculosFlota.filter((v) => v.estado !== 'En taller')
-      : FLOTA_DISPONIBLE;
-
-  const ordenesDespachables = [
-    ...serviciosCliente,
-    {
-      codigo: 'SRV-2026-00852',
-      titulo: 'Mudanza Residencial — Bogotá D.C.',
-      fecha: '2026-11-20',
-      origen: 'Cra 15 # 93-40 (Chapinero)',
-      destino: 'Calle 127 # 45-12 (Suba)',
-      vehiculo: 'Camión NPR (3.5 Ton)',
-      conductor: 'Javier Morales',
-      placa: 'XYZ-789',
-      estado: 'En curso'
-    }
-  ];
-
-  const primeraPendiente =
-    ordenesDespachables.find((o) => o.placa === 'Pendiente') ||
-    ordenesDespachables[0];
-
-  const [codigoOrden, setCodigoOrden] = useState(primeraPendiente.codigo);
-  const [conductorElegido, setConductorElegido] = useState(
-    listaConductores[1]?.nombre || listaConductores[0]?.nombre || 'Carlos Méndez'
+  // Despachos visibles en el panel derecho: pendientes y ya asignados
+  const despachosActivos = serviciosCliente.filter(
+    (s) => s.estado === 'Pendiente' || s.estado === 'Asignado'
   );
-  const [placaElegida, setPlacaElegida] = useState(
-    listaVehiculos[1]?.placa || listaVehiculos[0]?.placa || 'KLM-456'
-  );
+
+  const [codigoOrden, setCodigoOrden] = useState('');
+  const [conductorElegido, setConductorElegido] = useState('');
+  const [placaElegida, setPlacaElegida] = useState('');
   const [observacionDespacho, setObservacionDespacho] = useState('');
 
+  // Si lo elegido ya no está disponible, se usa el primero de la lista
   const ordenSeleccionada =
-    ordenesDespachables.find((o) => o.codigo === codigoOrden) ||
-    ordenesDespachables[0];
-
+    pendientes.find((o) => o.codigo === codigoOrden) || pendientes[0] || null;
+  const conductorObjeto =
+    conductoresDisponibles.find((c) => c.id === conductorElegido) ||
+    conductoresDisponibles[0] ||
+    null;
   const vehiculoObjeto =
-    listaVehiculos.find((v) => v.placa === placaElegida) || listaVehiculos[0];
+    vehiculosDisponibles.find((v) => v.placa === placaElegida) ||
+    vehiculosDisponibles[0] ||
+    null;
 
+  const puedeAsignar = ordenSeleccionada && conductorObjeto && vehiculoObjeto;
+
+  // Asigna el servicio: App.jsx actualiza servicio, conductor y vehículo a la vez
   const confirmarAsignacion = (e) => {
     e.preventDefault();
-    if (!ordenSeleccionada) return;
-
-    if (setServiciosCliente) {
-      const actualizados = serviciosCliente.map((srv) =>
-        srv.codigo === ordenSeleccionada.codigo
-          ? {
-              ...srv,
-              conductor: conductorElegido,
-              placa: vehiculoObjeto.placa,
-              vehiculo: vehiculoObjeto.modelo,
-              estado: 'En curso'
-            }
-          : srv
-      );
-      setServiciosCliente(actualizados);
+    if (!puedeAsignar) {
+      mostrarToast('Se necesita un servicio pendiente, un conductor y un vehículo disponibles');
+      return;
     }
 
-    mostrarToast(
-      `Orden ${ordenSeleccionada.codigo} asignada a ${conductorElegido} (${vehiculoObjeto.placa})`
+    const exito = asignarServicio(
+      ordenSeleccionada.codigo,
+      conductorObjeto.id,
+      vehiculoObjeto.placa,
+      observacionDespacho.trim()
     );
-    setObservacionDespacho('');
+
+    if (exito) {
+      mostrarToast(
+        `Orden ${ordenSeleccionada.codigo} asignada a ${conductorObjeto.nombre} (${vehiculoObjeto.placa})`
+      );
+      setObservacionDespacho('');
+      setCodigoOrden('');
+      setConductorElegido('');
+      setPlacaElegida('');
+    }
   };
 
   return (
@@ -116,7 +84,7 @@ export default function Asignaciones({
         </div>
 
         <span className="badge badge-ocre">
-          {ordenesDespachables.filter((o) => o.placa === 'Pendiente').length} pendiente(s) de flota
+          {pendientes.length} pendiente(s) de flota
         </span>
       </div>
 
@@ -125,8 +93,11 @@ export default function Asignaciones({
           <h2 className="adm-subtitulo-card">1. Selecciona la orden a despachar</h2>
 
           <div className="asig-pendientes-lista">
-            {ordenesDespachables.map((orden) => {
-              const sinAsignar = orden.placa === 'Pendiente';
+            {pendientes.length === 0 && (
+              <p className="asig-orden-ruta">No hay servicios pendientes por asignar.</p>
+            )}
+
+            {pendientes.map((orden) => {
               const activa = ordenSeleccionada?.codigo === orden.codigo;
 
               return (
@@ -146,9 +117,7 @@ export default function Asignaciones({
                     </p>
                   </div>
 
-                  <span className={`badge ${sinAsignar ? 'badge-ocre' : 'badge-verde'}`}>
-                    {sinAsignar ? 'Sin asignar' : orden.placa}
-                  </span>
+                  <span className="badge badge-ocre">Sin asignar</span>
                 </button>
               );
             })}
@@ -162,11 +131,14 @@ export default function Asignaciones({
                 <label className="lbl">Conductor responsable</label>
                 <select
                   className="inp"
-                  value={conductorElegido}
+                  value={conductorObjeto ? conductorObjeto.id : ''}
                   onChange={(e) => setConductorElegido(e.target.value)}
                 >
-                  {listaConductores.map((cond, idx) => (
-                    <option key={idx} value={cond.nombre}>
+                  {conductoresDisponibles.length === 0 && (
+                    <option value="">Sin conductores disponibles</option>
+                  )}
+                  {conductoresDisponibles.map((cond) => (
+                    <option key={cond.id} value={cond.id}>
                       {cond.nombre} ({cond.licencia || 'Licencia C2'})
                     </option>
                   ))}
@@ -177,10 +149,13 @@ export default function Asignaciones({
                 <label className="lbl">Vehículo de flota</label>
                 <select
                   className="inp"
-                  value={placaElegida}
+                  value={vehiculoObjeto ? vehiculoObjeto.placa : ''}
                   onChange={(e) => setPlacaElegida(e.target.value)}
                 >
-                  {listaVehiculos.map((veh) => (
+                  {vehiculosDisponibles.length === 0 && (
+                    <option value="">Sin vehículos disponibles</option>
+                  )}
+                  {vehiculosDisponibles.map((veh) => (
                     <option key={veh.placa} value={veh.placa}>
                       {veh.placa} · {veh.modelo}
                     </option>
@@ -201,15 +176,19 @@ export default function Asignaciones({
 
             <div className="asig-resumen-previo">
               <strong>Resumen del despacho: </strong>
-              La orden <strong>{ordenSeleccionada?.codigo}</strong> quedará operada por{' '}
-              <strong>{conductorElegido}</strong> en el vehículo{' '}
+              La orden <strong>{ordenSeleccionada ? ordenSeleccionada.codigo : '—'}</strong> quedará operada por{' '}
+              <strong>{conductorObjeto ? conductorObjeto.nombre : '—'}</strong> en el vehículo{' '}
               <strong>
-                {vehiculoObjeto?.modelo} ({vehiculoObjeto?.placa})
+                {vehiculoObjeto ? `${vehiculoObjeto.modelo} (${vehiculoObjeto.placa})` : '—'}
               </strong>
               .
             </div>
 
-            <button type="submit" className="btn btn-primario adm-btn-full">
+            <button
+              type="submit"
+              disabled={!puedeAsignar}
+              className="btn btn-primario adm-btn-full"
+            >
               <span className="material-symbols-outlined">check_circle</span>
               Confirmar asignación y notificar
             </button>
@@ -220,8 +199,12 @@ export default function Asignaciones({
           <h2 className="adm-subtitulo-card">Estado actual de despachos</h2>
 
           <div className="asig-activas-lista">
-            {ordenesDespachables.map((orden) => {
-              const pendiente = orden.placa === 'Pendiente';
+            {despachosActivos.length === 0 && (
+              <p className="asig-orden-ruta">No hay despachos activos.</p>
+            )}
+
+            {despachosActivos.map((orden) => {
+              const pendiente = orden.estado === 'Pendiente';
 
               return (
                 <article
@@ -237,10 +220,11 @@ export default function Asignaciones({
                   <p className="asig-activa-titulo">{orden.titulo}</p>
                   <div className="asig-activa-meta">
                     <span>
-                      <strong>Conductor:</strong> {orden.conductor}
+                      <strong>Conductor:</strong> {orden.conductorNombre}
                     </span>
                     <span>
-                      <strong>Vehículo:</strong> {orden.vehiculo} ({orden.placa})
+                      <strong>Vehículo:</strong> {orden.vehiculo}
+                      {orden.vehiculoPlaca ? ` (${orden.vehiculoPlaca})` : ''}
                     </span>
                     <span>
                       <strong>Ruta:</strong> {orden.origen} → {orden.destino}
