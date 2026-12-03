@@ -1,11 +1,11 @@
 -- LOGISTY CARGO SYSTEM | MySQL 8.0.16 o posterior
--- Ejecuta este archivo una sola vez en una base nueva de práctica.
--- Si Logisty_Cargo_System ya existe, no ejecutes sobre ella: usa otra instancia
--- de pruebas o cambia el nombre en CREATE DATABASE y USE. El script no borra datos.
-create database Logisty_Cargo_System character set utf8mb4 collate utf8mb4_0900_ai_ci;
+
+create database Logisty_Cargo_System;
 use Logisty_Cargo_System;
 
--- catalogos del modulo 1 usuarios y vehiculos
+-- 1. Catálogos de usuarios y vehículos
+-- Aquí van las opciones que se repiten, como roles, tipos de documento y estados.
+-- Las demás tablas guardan el ID de la opción, no su nombre cada vez.
 
 create table Rol (
     id_rol int primary key auto_increment,
@@ -37,7 +37,8 @@ create table Estado_Vehiculo (
     nombre_estado_vehiculo varchar(50) not null unique
 );
 
--- catalogos del modulo 2 operaciones y logistica
+-- 2. Catálogos de operaciones y logística
+-- Definen las opciones para ciudades, propiedades, objetos, paradas y pagos.
 
 create table Ciudad (
     id_ciudad int primary key auto_increment,
@@ -69,7 +70,8 @@ create table Estado_Pago (
     nombre_estado_pago varchar(30) not null unique
 );
 
--- catalogos del modulo 3 control operativo y flota
+-- 3. Catálogos de conductores y novedades
+-- Separan la categoría de la licencia, el papel en el viaje y el tipo de novedad.
 
 create table Categoria_Licencia (
     id_categoria_licencia int primary key auto_increment,
@@ -86,7 +88,8 @@ create table Tipo_Novedad (
     nombre_tipo_novedad varchar(50) not null unique
 );
 
--- catalogos del modulo 4 mantenimiento y costos
+-- 4. Catálogos de mantenimiento y gastos
+-- Separan el tipo de trabajo de taller del tipo de gasto de una mudanza.
 
 create table Tipo_Mantenimiento (
     id_tipo_mantenimiento int primary key auto_increment,
@@ -98,8 +101,10 @@ create table Tipo_Gasto (
     nombre_tipo_gasto varchar(50) not null unique
 );
 
--- entidades principales del modulo 1
+-- Usuarios y vehículos
+-- La llave primaria (PK) identifica cada fila. La llave foránea (FK) la enlaza con otra tabla.
 
+-- Usuario guarda la cuenta y el contacto; UNIQUE evita repetir documento y correo.
 create table Usuario (
     id_usuario int primary key auto_increment,
     nombre varchar(50) not null,
@@ -123,6 +128,7 @@ create table Usuario (
     references Tipo_Documento(id_tipo_documento)
 );
 
+-- Vehiculo es la ficha de cada unidad de la flota: placa única y capacidad mayor que cero.
 create table Vehiculo (
     id_vehiculo int primary key auto_increment,
     placa varchar(10) not null unique,
@@ -141,8 +147,9 @@ create table Vehiculo (
     references Estado_Vehiculo(id_estado_vehiculo)
 );
 
--- entidades del modulo 2 operaciones y logistica
+-- La solicitud y todo lo que se registra para la mudanza
 
+-- Ubicacion guarda una dirección que se puede usar como origen, destino o parada.
 create table Ubicacion (
     id_ubicacion int primary key auto_increment,
     direccion varchar(100) not null,
@@ -157,6 +164,7 @@ create table Ubicacion (
     references Tipo_Propiedad(id_tipo_propiedad)
 );
 
+-- Solicitud conecta al cliente con una ubicación de origen, otra de destino y el estado del servicio.
 create table Solicitud (
     id_solicitud int primary key auto_increment,
     id_usuario int not null,
@@ -182,6 +190,7 @@ create table Solicitud (
     references Estado_Servicio(id_estado_servicio)
 );
 
+-- Cada fila del inventario indica qué objeto se lleva y cuántas unidades hay.
 create table Inventario_objeto (
     id_objeto int primary key auto_increment,
     id_solicitud int not null,
@@ -199,6 +208,7 @@ create table Inventario_objeto (
     references Categoria_Objeto(id_categoria_objeto)
 );
 
+-- Esta tabla une una solicitud con un vehículo sin repetir la misma pareja.
 create table asignacion_vehiculo (
     id_asignacion int primary key auto_increment,
     id_solicitud int not null,
@@ -215,6 +225,7 @@ create table asignacion_vehiculo (
     references Vehiculo(id_vehiculo)
 );
 
+-- numero_orden marca la secuencia: una mudanza no puede tener dos paradas con el mismo número.
 create table Parada (
     id_parada int primary key auto_increment,
     id_solicitud int not null,
@@ -235,6 +246,7 @@ create table Parada (
     references Tipo_Parada(id_tipo_parada)
 );
 
+-- Pago registra el monto, el método y el estado del pago de una solicitud.
 create table Pago (
     id_pago int primary key auto_increment,
     id_solicitud int not null,
@@ -255,8 +267,9 @@ create table Pago (
     references Estado_Pago(id_estado_pago)
 );
 
--- entidades del modulo 3 control operativo y gestion de flota
+-- Quién va en el viaje y qué novedades se registran
 
+-- Conductor agrega los datos de licencia a Usuario sin volver a guardar su nombre o teléfono.
 create table Conductor (
     id_conductor int primary key auto_increment,
     id_usuario int not null,
@@ -274,6 +287,7 @@ create table Conductor (
     references Categoria_Licencia(id_categoria_licencia)
 );
 
+-- El conductor se enlaza a la asignación del vehículo para saber en qué unidad va y cuál es su papel.
 create table Asignacion_conductor (
     id_asignacion_conductor int primary key auto_increment,
     id_conductor int not null,
@@ -293,6 +307,7 @@ create table Asignacion_conductor (
     references Rol_Conductor_Viaje(id_rol_conductor_viaje)
 );
 
+-- La novedad indica qué pasó, en qué solicitud y quién la reportó.
 create table novedad_incidencia (
     id_novedad int primary key auto_increment,
     id_solicitud int not null,
@@ -311,8 +326,9 @@ create table novedad_incidencia (
     references Tipo_Novedad(id_tipo_novedad)
 );
 
--- entidades del modulo 4 mantenimiento y costos de flota
+-- Costos de taller y de operación
 
+-- Mantenimiento guarda el historial de cada vehículo. CHECK exige que el costo sea mayor que cero.
 create table Mantenimiento (
     id_mantenimiento int primary key auto_increment,
     id_vehiculo int not null,
@@ -330,6 +346,7 @@ create table Mantenimiento (
     references Tipo_Mantenimiento(id_tipo_mantenimiento)
 );
 
+-- Gasto_viaje registra gastos de una solicitud, como combustible o peajes, separados de los del taller.
 create table Gasto_viaje (
     id_gasto int primary key auto_increment,
     id_solicitud int not null,
@@ -347,7 +364,8 @@ create table Gasto_viaje (
     references Tipo_Gasto(id_tipo_gasto)
 );
 
--- dml poblando primero los catalogos de cada modulo Datos prueba insert
+-- Datos de práctica (DML)
+-- Primero insertamos los catálogos, porque las demás tablas necesitan que esos ID ya existan.
 
 insert into Rol (nombre_rol) values
 ('cliente'),
@@ -433,7 +451,7 @@ insert into Tipo_Gasto (nombre_tipo_gasto) values
 ('Combustible'),
 ('Viáticos');
 
--- dml con las tablas de entidades principales y operaciones
+-- Ahora se cargan los ejemplos siguiendo las relaciones entre las tablas.
 
 -- Estos usuarios sirven para relacionar datos de prueba; no permiten iniciar sesión.
 insert into Usuario (nombre, apellido, documento, correo, password_hash, telefono, id_rol, id_estado_cuenta, id_tipo_documento) values
@@ -479,8 +497,10 @@ insert into Gasto_viaje (id_solicitud, id_tipo_gasto, monto, descripcion) values
 (1, 1, 45000.00, 'Peaje Autopista Norte - Trayecto ida y vuelta.'),
 (1, 2, 120000.00, 'Tanqueo de emergencia durante la ruta.');
 
--- consultas y pruebas de funcionalidad unificadas con las nuevas tablas
+-- Consultas de práctica
+-- Para exponer, empieza con la solicitud #1: sigue al cliente, la ruta, el vehículo y el conductor.
 
+-- Consulta 1: muestra el nombre del rol, el estado y el tipo de documento en vez de solo los ID.
 select u.nombre,
     u.apellido,
     u.documento,
@@ -493,6 +513,8 @@ inner join Rol r on u.id_rol = r.id_rol
 inner join Estado_cuenta est on u.id_estado_cuenta = est.id_estado_cuenta
 inner join Tipo_Documento tip on u.id_tipo_documento = tip.id_tipo_documento;
 
+-- Consulta 2: INNER JOIN une los datos requeridos; LEFT JOIN conserva la solicitud aunque falten asignaciones, novedades o pagos.
+-- Si hay varios registros relacionados, el detalle puede mostrar más de una fila para la misma solicitud.
 select
     s.id_solicitud,
     concat(u_cli.nombre, ' ', u_cli.apellido) as cliente,
@@ -527,6 +549,7 @@ left join Pago p on s.id_solicitud = p.id_solicitud
 left join Estado_Pago ep on p.id_estado_pago = ep.id_estado_pago
 where s.id_solicitud = 1;
 
+-- Consulta 3: UNION ALL reúne gastos de taller y de viaje sin sumar ni eliminar filas.
 select
     'Mantenimiento de Vehículo' as tipo_costo,
     v.placa as referencia,
@@ -548,9 +571,10 @@ select
 from Gasto_viaje g
 inner join Tipo_Gasto tg on g.id_tipo_gasto = tg.id_tipo_gasto;
 
--- modulo 5 vistas del sistema para reportes y consultas rapidas
+-- 5. Vistas para reportes
+-- Una vista guarda la consulta, no una copia aparte de los datos.
 
--- vista 1 muestra el resumen completo de cada solicitud de mudanza con sus datos principales
+-- Vista 1: resume la solicitud. Suma solo pagos con estado Pagado y muestra cero si todavía no hay ninguno.
 
 create view vista_solicitudes_resumen as
 select
@@ -580,7 +604,7 @@ left join (
 
 select * from vista_solicitudes_resumen;
 
--- vista 2 muestra los conductores con su informacion de contacto y categoria de licencia
+-- Vista 2: reúne datos de contacto de Usuario con la licencia y la experiencia de Conductor.
 
 create view informacion_contacto_conductor as select
 
@@ -597,7 +621,7 @@ create view informacion_contacto_conductor as select
 
 select * from informacion_contacto_conductor;
 
--- vista 3 muestra el consolidado de gastos de la empresa unificando taller y viaje
+-- Vista 3: lista juntos los gastos del taller y los del viaje. Cada gasto queda en una fila.
 
 create view  consolidado_gastos_taller_viaje as select
 	'mantenimiento' as origen_gasto,
@@ -621,7 +645,7 @@ create view  consolidado_gastos_taller_viaje as select
 
     select * from consolidado_gastos_taller_viaje;
 
-    -- vista 4 muestra la flota de vehiculos disponibles para prestacion del servicio
+    -- Vista 4: muestra solo los vehículos con el estado Disponible en el catálogo.
 
     create view vista_vehiculos_disponibles as select
     v.id_vehiculo,
@@ -638,9 +662,10 @@ create view  consolidado_gastos_taller_viaje as select
 
     select * from vista_vehiculos_disponibles;
 
--- modulo 6: procedimientos almacenados (STORED PROCEDURES) osea AUTOMATIZACIÓN Y RUTINAS DINÁMICAS
+-- 6. Procedimientos almacenados
+-- CALL ejecuta una rutina que recibe datos. DELIMITER cambia cómo el cliente de MySQL reconoce el final de la rutina.
 
--- procedimiento 1 busca las solicitudes de un cliente especifico usando su id
+-- Procedimiento 1: recibe el ID de un cliente y filtra sus solicitudes en la vista de resumen.
 
     DELIMITER $
 
@@ -662,7 +687,7 @@ call sp_consultar_solicitudes_cliente(1);
 
     DELIMITER $
 
--- procedimiento 2 consulta el historial de mantenimientos de un vehiculo segun su placa
+-- Procedimiento 2: recibe la placa y trae el historial de mantenimientos de ese vehículo.
 
 create procedure sp_consultar_mantenimientos_vehiculo(
     in p_placa varchar (20)
@@ -686,7 +711,7 @@ create procedure sp_consultar_mantenimientos_vehiculo(
 
 call sp_consultar_mantenimientos_vehiculo('LJU787');  -- siempre comillas simples para busacr la placa en esta parte
 
--- procedimiento 3 actualiza el estado operativo de un vehiculo en la flota
+-- Procedimiento 3: cambia el estado del vehículo que se indica por ID.
 
 delimiter $
 
@@ -702,12 +727,12 @@ end $
 
 delimiter ;
 
--- Cambia el vehículo #1 al estado #2
+-- Ejemplo: cambia el estado dentro de una transacción y ROLLBACK lo deja como estaba.
 START TRANSACTION;
 CALL sp_actualizar_estado_vehiculo(1, 2);
 ROLLBACK;
 
--- procedimiento 4 registra un nuevo mantenimiento preventivo o correctivo para un vehiculo
+-- Procedimiento 4: recibe los datos y registra una fila nueva en Mantenimiento.
 
 delimiter $
 
@@ -725,14 +750,15 @@ end $
 
 delimiter ;
 
--- ejemplo: guarda un mantenimiento para el vehiculo 1, de tipo 2, que costo 150000.00 el dia 2026-10-24.
+-- Ejemplo: registra un mantenimiento de prueba y lo deshace al final.
 start transaction;
 call sp_registrar_mantenimiento_vehiculo(1, 2, 150000.00, '2026-10-24', 'Revisión del sistema de frenos');
 rollback;
 
 
 
--- Modulo 7  funciones almacenadas
+-- 7. Función de IVA
+-- Recibe un costo y devuelve solo el IVA del ejemplo, no el total con impuesto.
 
 delimiter $
 
@@ -752,11 +778,12 @@ delimiter ;
 
 select fn_calcular_iva(10000.00) as  valor_iva; -- aqui probamos si funciona correctamente
 
--- Reglas y prueba de transacción
--- CHECK rechaza un costo negativo tanto al insertar como al actualizar.
+-- Validación de costos y prueba de transacción
+-- CHECK exige un costo mayor que cero al insertar o actualizar.
 -- Ejemplo de rechazo (ejecuta esta línea por separado):
 -- CALL sp_registrar_mantenimiento_vehiculo(1, 2, -50000.00, '2026-10-25', 'Prueba');
 
+-- Aquí se cambia el estado y se registra un mantenimiento juntos; ROLLBACK deshace ambos cambios.
 START TRANSACTION;
 UPDATE Vehiculo SET id_estado_vehiculo = 2 WHERE id_vehiculo = 1;
 INSERT INTO Mantenimiento (id_vehiculo, id_tipo_mantenimiento, costo, fecha_mantenimiento, observaciones)
